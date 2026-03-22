@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaudeStick NVMe - Quick Start Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a0a0f;
+            color: #c8c8d0;
+            font-family: 'Segoe UI', 'Consolas', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Scanline */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0, 255, 136, 0.015) 2px, rgba(0, 255, 136, 0.015) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0 20px;
+            border-bottom: 1px solid #00ff8830;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 2em;
+            font-weight: 900;
+            background: linear-gradient(90deg, #00ff88, #00d4ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #00ff8899;
+            font-size: 0.85em;
+            margin-top: 6px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            color: #555;
+            font-style: italic;
+            margin-top: 10px;
+            font-size: 0.8em;
+        }
+
+        /* Steps */
+        .step {
+            background: linear-gradient(135deg, #111118 0%, #0d0d14 100%);
+            border: 1px solid #1a1a2e;
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 3px; height: 100%;
+            background: #00ff88;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .step-num {
+            width: 36px;
+            height: 36px;
+            background: #00ff8815;
+            border: 1px solid #00ff8840;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1em;
+            color: #00ff88;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .step p {
+            font-size: 0.88em;
+            line-height: 1.6;
+            color: #999;
+            margin-bottom: 10px;
+            padding-left: 50px;
+        }
+
+        .step ul {
+            list-style: none;
+            padding-left: 50px;
+        }
+
+        .step li {
+            font-size: 0.88em;
+            color: #999;
+            padding: 3px 0;
+            line-height: 1.5;
+        }
+
+        .step li::before {
+            content: '\25B8';
+            color: #00ff88;
+            margin-right: 8px;
+        }
+
+        code {
+            background: #0a0a0f;
+            border: 1px solid #1a1a2e;
+            border-radius: 4px;
+            padding: 10px 14px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82em;
+            color: #00ff88;
+            display: block;
+            margin: 10px 0 10px 50px;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .inline-code {
+            display: inline;
+            padding: 2px 6px;
+            margin: 0;
+            font-size: 0.9em;
+        }
+
+        .highlight {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .warn {
+            color: #ff9900;
+            font-weight: 600;
+        }
+
+        /* Auth options */
+        .auth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 10px 0 10px 50px;
+        }
+
+        .auth-box {
+            background: #0a0a0f;
+            border: 1px solid #1a1a2e;
+            border-radius: 4px;
+            padding: 14px;
+        }
+
+        .auth-box.recommended { border-color: #00ff8840; }
+
+        .auth-label {
+            font-size: 0.82em;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .auth-label .badge {
+            font-size: 0.7em;
+            background: #00ff8820;
+            color: #00ff88;
+            padding: 1px 6px;
+            border-radius: 3px;
+            margin-left: 6px;
+            font-weight: 600;
+        }
+
+        .auth-box p {
+            font-size: 0.78em;
+            color: #777;
+            padding-left: 0;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* Quick ref table */
+        .ref-table {
+            width: calc(100% - 50px);
+            margin: 10px 0 0 50px;
+            border-collapse: collapse;
+            font-size: 0.82em;
+        }
+
+        .ref-table th {
+            text-align: left;
+            color: #00ff88;
+            padding: 6px 10px;
+            border-bottom: 1px solid #1a1a2e;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ref-table td {
+            padding: 5px 10px;
+            border-bottom: 1px solid #0f0f18;
+            color: #999;
+        }
+
+        .ref-table td:first-child {
+            color: #c8c8d0;
+            font-weight: 600;
+        }
+
+        /* Folder structure */
+        .folder-tree {
+            background: #0a0a0f;
+            border: 1px solid #1a1a2e;
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin: 10px 0 10px 50px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.8em;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        .folder-tree .dir { color: #00d4ff; }
+        .folder-tree .note { color: #555; }
+
+        /* Section divider */
+        .divider {
+            border: none;
+            border-top: 1px solid #1a1a2e;
+            margin: 25px 0;
+        }
+
+        /* Tips */
+        .tips {
+            background: linear-gradient(135deg, #111118 0%, #0d0d14 100%);
+            border: 1px solid #1a1a2e;
+            border-left: 3px solid #ff00ff;
+            border-radius: 6px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+        }
+
+        .tips-title {
+            color: #ff00ff;
+            font-weight: 700;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .tips ol {
+            padding-left: 20px;
+            color: #999;
+            font-size: 0.85em;
+            line-height: 1.8;
+        }
+
+        .tips li { padding: 2px 0; }
+
+        /* Legal */
+        .legal {
+            background: #0f0f14;
+            border: 1px solid #ff990030;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin: 20px 0;
+        }
+
+        .legal-title {
+            color: #ff9900;
+            font-weight: 700;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .legal p {
+            font-size: 0.8em;
+            color: #777;
+            line-height: 1.5;
+            padding: 0;
+        }
+
+        /* Npcap note */
+        .note-box {
+            background: #0f0f14;
+            border: 1px solid #00d4ff30;
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin: 10px 0 10px 50px;
+        }
+
+        .note-box .note-title {
+            color: #00d4ff;
+            font-weight: 700;
+            font-size: 0.82em;
+            margin-bottom: 6px;
+        }
+
+        .note-box p {
+            font-size: 0.8em;
+            color: #777;
+            padding: 0;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 10px;
+        }
+
+        .cta-text {
+            font-size: 1em;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .cta code {
+            display: inline-block;
+            margin: 10px auto;
+            font-size: 0.95em;
+            padding: 12px 24px;
+            border-color: #00ff8840;
+        }
+
+        .cta-sub {
+            color: #555;
+            font-size: 0.8em;
+            margin-top: 8px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #1a1a2e;
+            color: #333;
+            font-size: 0.75em;
+        }
+
+        @media (max-width: 700px) {
+            .auth-grid { grid-template-columns: 1fr; }
+            .step p, .step ul, code, .ref-table, .folder-tree, .note-box { margin-left: 0; padding-left: 0; }
+            .ref-table { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div class="logo">Quick Start Guide</div>
+        <div class="subtitle">ClaudeStick Security Edition NVMe</div>
+        <div class="tagline">"Speak softly. Carry ClaudeStick." &mdash; Claudy Roosevelt</div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step">
+        <div class="step-header">
+            <div class="step-num">1</div>
+            <div class="step-title">Plug In &amp; Launch</div>
+        </div>
+        <ul>
+            <li>Plug your ClaudeStick NVMe drive into any USB 3.0+ port</li>
+            <li>Open the drive in File Explorer</li>
+            <li>Double-click <code class="inline-code">ClaudeStick.bat</code></li>
+        </ul>
+        <p>A terminal window opens with all 14 security tools and 4 malware analysis tools loaded in PATH automatically.</p>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+        <div class="step-header">
+            <div class="step-num">2</div>
+            <div class="step-title">Authenticate</div>
+        </div>
+        <p>First launch only. Pick your auth method:</p>
+
+        <div class="auth-grid">
+            <div class="auth-box recommended">
+                <div class="auth-label">Claude Pro/Max Subscription <span class="badge">Recommended</span></div>
+                <p>Unlimited usage during subscription. Browser opens &mdash; sign in with your Anthropic account. Done.</p>
+            </div>
+            <div class="auth-box">
+                <div class="auth-label">API Key</div>
+                <p>Pay-as-you-go. Get a key from console.anthropic.com. Enter when prompted.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+        <div class="step-header">
+            <div class="step-num">3</div>
+            <div class="step-title">Verify Your Tools</div>
+        </div>
+        <p>Once Claude is running, confirm everything works:</p>
+        <code>Check that all security tools and malware analysis tools are working</code>
+        <p>Claude will test nmap, nuclei, osquery, yara, capa, hollows_hunter, floss, and everything else.</p>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step">
+        <div class="step-header">
+            <div class="step-num">4</div>
+            <div class="step-title">Start Working</div>
+        </div>
+        <p><span class="highlight">Quick Scan</span> &mdash; just need to check something fast:</p>
+        <code>Scan 192.168.1.1 for open ports and vulnerabilities</code>
+
+        <p><span class="highlight">Full Engagement</span> &mdash; professional client work with guided intake, documentation, and reporting:</p>
+        <code>I'm starting a new penetration test engagement</code>
+        <p>Claude walks you through a structured intake questionnaire &mdash; client info, scope, timeline, authorization, and type-specific questions. Supports 10 engagement types: External Pentest, Internal Pentest, Web App Assessment, Vulnerability Assessment, Incident Response, Forensic Analysis, Red Team, Compliance Audit, Wireless Assessment, and Cloud Security Review.</p>
+
+        <p><span class="highlight">Malware Triage</span> &mdash; investigate a suspicious file or compromised system:</p>
+        <code>Analyze this system for malware and check for compromise indicators</code>
+
+        <p><span class="highlight">Incident Response</span> &mdash; respond to an active security incident:</p>
+        <code>I need to investigate a potentially compromised Windows system</code>
+
+        <p><span class="highlight">Generate Reports</span> &mdash; professional deliverables from 6 built-in templates:</p>
+        <code>Generate the final report for this engagement</code>
+        <p>Templates include Executive Summary, Technical Report, Vulnerability Assessment Report, Incident Response Report, Forensic Analysis Report, plus a Report Guide for writing standards.</p>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Quick Ref -->
+    <div class="step" style="border-left: 3px solid #00d4ff;">
+        <div class="step-header">
+            <div class="step-num" style="background: #00d4ff15; border-color: #00d4ff40; color: #00d4ff;">&#x21;</div>
+            <div class="step-title">Quick Reference</div>
+        </div>
+
+        <table class="ref-table">
+            <tr><th>Say This</th><th>Claude Uses</th></tr>
+            <tr><td>"scan for open ports"</td><td>Nmap</td></tr>
+            <tr><td>"vulnerability scan"</td><td>Nuclei</td></tr>
+            <tr><td>"test for SQL injection"</td><td>SQLMap</td></tr>
+            <tr><td>"analyze this packet capture"</td><td>TShark / Wireshark</td></tr>
+            <tr><td>"web application security scan"</td><td>OWASP ZAP</td></tr>
+            <tr><td>"investigate this system"</td><td>osquery</td></tr>
+            <tr><td>"collect forensic artifacts"</td><td>Velociraptor</td></tr>
+            <tr><td>"scan for in-memory malware"</td><td>HollowsHunter</td></tr>
+            <tr><td>"what can this binary do"</td><td>capa</td></tr>
+            <tr><td>"extract strings from this malware"</td><td>FLOSS</td></tr>
+            <tr><td>"scan files for malware patterns"</td><td>YARA</td></tr>
+            <tr><td>"write a YARA rule for this IOC"</td><td>Claude + YARA</td></tr>
+            <tr><td>"create a detection rule"</td><td>Sigma</td></tr>
+            <tr><td>"start a new engagement"</td><td>Engagement Intake Questionnaire</td></tr>
+            <tr><td>"generate my report"</td><td>Report Templates (6 types)</td></tr>
+            <tr><td>"generate executive summary"</td><td>Executive Summary Template</td></tr>
+            <tr><td>"generate forensic report"</td><td>Forensic Analysis Report</td></tr>
+        </table>
+    </div>
+
+    <!-- Folder structure -->
+    <div class="step">
+        <div class="step-header">
+            <div class="step-num">&#x1F4C1;</div>
+            <div class="step-title">Key Folders</div>
+        </div>
+        <div class="folder-tree">
+<span class="dir">X:\</span>                          <span class="note">Your ClaudeStick drive</span>
+<span class="dir">|</span>
+<span class="dir">+-- engagements\</span>             <span class="note">Your client work goes here</span>
+<span class="dir">|   +-- ClientName-2026\</span>     <span class="note">Each engagement gets a folder</span>
+<span class="dir">|       +-- findings\</span>        <span class="note">Individual vulnerability findings</span>
+<span class="dir">|       +-- evidence\</span>        <span class="note">Screenshots, captures, proof</span>
+<span class="dir">|       +-- reports\</span>         <span class="note">Generated reports</span>
+<span class="dir">|</span>
+<span class="dir">+-- tools\</span>                   <span class="note">14 portable security tools + 4 malware tools</span>
+<span class="dir">+-- templates\</span>               <span class="note">Engagement &amp; report templates</span>
+<span class="dir">|   +-- engagements\</span>         <span class="note">5 engagement workflow templates + intake questionnaire</span>
+<span class="dir">|   +-- reports\</span>             <span class="note">6 report templates + report writing guide</span>
+<span class="dir">+-- docs\</span>                    <span class="note">This guide, user guide, cheatsheet</span></div>
+    </div>
+
+    <!-- Npcap note -->
+    <div class="step">
+        <div class="step-header">
+            <div class="step-num" style="background: #00d4ff15; border-color: #00d4ff40; color: #00d4ff;">i</div>
+            <div class="step-title">Live Packet Capture Note</div>
+        </div>
+        <div class="note-box">
+            <div class="note-title">Npcap Driver</div>
+            <p>Reading .pcap files works immediately &mdash; no setup needed. For <strong>live</strong> packet capture, run <code class="inline-code">tools\nmap\nmap-7.92\npcap-1.50.exe</code> as admin on the host PC. One-click install. Most IT workstations already have it.</p>
+        </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="tips">
+        <div class="tips-title">Pro Tips</div>
+        <ol>
+            <li><strong>Start engagements</strong> &mdash; even for quick jobs, it keeps findings organized and reports ready</li>
+            <li><strong>Document as you go</strong> &mdash; tell Claude about findings immediately ("I found an SQLi on the login page")</li>
+            <li><strong>Let Claude generate reports</strong> &mdash; "Generate the final report for this engagement"</li>
+            <li><strong>Back up engagements</strong> &mdash; periodically copy your <code class="inline-code">engagements/</code> folder</li>
+            <li><strong>Use malware triage workflow</strong> &mdash; HollowsHunter &rarr; capa &rarr; FLOSS &rarr; YARA &rarr; osquery</li>
+        </ol>
+    </div>
+
+    <!-- Legal -->
+    <div class="legal">
+        <div class="legal-title">&#x26A0; Legal Reminder</div>
+        <p>Only use these tools on systems you have <strong>written authorization</strong> to test. Unauthorized scanning and testing is illegal in most jurisdictions. Always get permission first, stay within scope, and document everything.</p>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta">
+        <div class="cta-text">Ready? Launch ClaudeStick and say:</div>
+        <code>I'm ready to start my first security engagement</code>
+        <div class="cta-sub">Welcome to the future of security testing.</div>
+    </div>
+
+    <div class="footer">
+        ClaudeStick Security Edition NVMe &bull; Forgeborn &bull; Vibe coded with Claude
+    </div>
+
+</div>
+</body>
+</html>

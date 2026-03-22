@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaudeStick NVMe - User Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a0a0f;
+            color: #c8c8d0;
+            font-family: 'Segoe UI', 'Consolas', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0, 255, 136, 0.015) 2px, rgba(0, 255, 136, 0.015) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .container { max-width: 960px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0 20px;
+            border-bottom: 1px solid #00ff8830;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 2em;
+            font-weight: 900;
+            background: linear-gradient(90deg, #00ff88, #00d4ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #00ff8899;
+            font-size: 0.85em;
+            margin-top: 6px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        /* TOC */
+        .toc {
+            background: #111118;
+            border: 1px solid #1a1a2e;
+            border-radius: 6px;
+            padding: 20px 24px;
+            margin-bottom: 30px;
+        }
+
+        .toc-title {
+            color: #00ff88;
+            font-weight: 700;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 30px;
+        }
+
+        .toc a {
+            color: #888;
+            text-decoration: none;
+            font-size: 0.85em;
+            padding: 3px 0;
+            display: block;
+            transition: color 0.2s;
+        }
+
+        .toc a:hover { color: #00ff88; }
+        .toc a::before { content: '\25B8 '; color: #333; margin-right: 6px; }
+
+        /* Section */
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: 900;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #00ff8830;
+            margin-bottom: 18px;
+        }
+
+        .subsection-title {
+            font-size: 0.95em;
+            font-weight: 700;
+            color: #00d4ff;
+            margin: 18px 0 10px;
+        }
+
+        p {
+            font-size: 0.88em;
+            line-height: 1.6;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        li {
+            font-size: 0.88em;
+            color: #999;
+            padding: 3px 0;
+            line-height: 1.5;
+        }
+
+        li::marker { color: #00ff88; }
+
+        strong { color: #c8c8d0; }
+
+        code {
+            background: #0a0a0f;
+            border: 1px solid #1a1a2e;
+            border-radius: 4px;
+            padding: 10px 14px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.82em;
+            color: #00ff88;
+            display: block;
+            margin: 8px 0 12px;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .inline-code {
+            display: inline;
+            padding: 2px 6px;
+            margin: 0;
+            font-size: 0.9em;
+        }
+
+        .comment { color: #555; }
+        .flag { color: #00d4ff; }
+        .highlight { color: #00d4ff; font-weight: 600; }
+        .warn { color: #ff9900; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px;
+            font-size: 0.82em;
+        }
+
+        th {
+            text-align: left;
+            color: #00ff88;
+            padding: 8px 10px;
+            border-bottom: 1px solid #1a1a2e;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #0f0f18;
+            color: #999;
+        }
+
+        td:first-child { color: #c8c8d0; font-weight: 500; }
+
+        /* Cards for tool ref */
+        .tool-card {
+            background: #111118;
+            border: 1px solid #1a1a2e;
+            border-radius: 6px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+        }
+
+        .tool-card-name {
+            font-weight: 700;
+            color: #fff;
+            font-size: 0.95em;
+            margin-bottom: 4px;
+        }
+
+        .tool-card-desc {
+            font-size: 0.82em;
+            color: #777;
+            margin-bottom: 10px;
+        }
+
+        /* Info/warn boxes */
+        .info-box {
+            border: 1px solid #00d4ff30;
+            border-left: 3px solid #00d4ff;
+            background: #0f0f14;
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin: 12px 0;
+        }
+
+        .info-box p { margin: 0; padding: 0; font-size: 0.84em; }
+        .info-box .label { color: #00d4ff; font-weight: 700; font-size: 0.82em; margin-bottom: 4px; }
+
+        .warn-box {
+            border: 1px solid #ff990030;
+            border-left: 3px solid #ff9900;
+            background: #0f0f14;
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin: 12px 0;
+        }
+
+        .warn-box p { margin: 0; padding: 0; font-size: 0.84em; }
+        .warn-box .label { color: #ff9900; font-weight: 700; font-size: 0.82em; margin-bottom: 4px; }
+
+        .danger-box {
+            border: 1px solid #ff333330;
+            border-left: 3px solid #ff3333;
+            background: #0f0f14;
+            border-radius: 4px;
+            padding: 14px 18px;
+            margin: 12px 0;
+        }
+
+        .danger-box p { margin: 0; padding: 0; font-size: 0.84em; }
+        .danger-box .label { color: #ff3333; font-weight: 700; font-size: 0.82em; margin-bottom: 4px; }
+
+        /* Divider */
+        hr {
+            border: none;
+            border-top: 1px solid #1a1a2e;
+            margin: 30px 0;
+        }
+
+        /* Keyboard shortcuts */
+        kbd {
+            background: #1a1a2e;
+            border: 1px solid #333;
+            border-radius: 3px;
+            padding: 2px 6px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+            color: #c8c8d0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            border-top: 1px solid #1a1a2e;
+            color: #333;
+            font-size: 0.75em;
+        }
+
+        @media (max-width: 700px) {
+            .toc-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div class="logo">User Guide</div>
+        <div class="subtitle">ClaudeStick Security Edition NVMe</div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc">
+        <div class="toc-title">Contents</div>
+        <div class="toc-grid">
+            <a href="#getting-started">Getting Started</a>
+            <a href="#engagements">Running Engagements</a>
+            <a href="#recon">Reconnaissance</a>
+            <a href="#vuln-scanning">Vulnerability Scanning</a>
+            <a href="#webapp">Web Application Testing</a>
+            <a href="#malware">Malware Analysis</a>
+            <a href="#forensics">Forensics &amp; IR</a>
+            <a href="#detection">Detection Engineering</a>
+            <a href="#code-review">Code Security Review</a>
+            <a href="#findings">Documenting Findings</a>
+            <a href="#reports">Generating Reports</a>
+            <a href="#tool-reference">Tool Reference</a>
+            <a href="#best-practices">Best Practices</a>
+            <a href="#troubleshooting">Troubleshooting</a>
+        </div>
+    </div>
+
+    <!-- ═══════════════ GETTING STARTED ═══════════════ -->
+    <div class="section" id="getting-started">
+        <div class="section-title">Getting Started</div>
+
+        <div class="subsection-title">System Requirements</div>
+        <ul>
+            <li>Windows 10 or 11 (64-bit)</li>
+            <li>8GB RAM minimum (16GB recommended)</li>
+            <li>USB 3.0+ port (required for NVMe speeds)</li>
+            <li>Internet connection (for Claude API)</li>
+            <li>Administrator rights (required for HollowsHunter, Nmap raw scans)</li>
+        </ul>
+
+        <div class="subsection-title">First Launch</div>
+        <ol>
+            <li>Plug in your ClaudeStick NVMe drive</li>
+            <li>Open the drive in File Explorer</li>
+            <li>Double-click <code class="inline-code">ClaudeStick.bat</code></li>
+        </ol>
+        <p>The terminal launches in a Git Bash environment with all tools automatically in PATH.</p>
+
+        <div class="subsection-title">Authentication</div>
+        <table>
+            <tr><th>Method</th><th>Best For</th><th>Setup</th></tr>
+            <tr><td>Claude Pro/Max</td><td>Heavy daily use</td><td>Browser sign-in (one time)</td></tr>
+            <tr><td>API Key</td><td>Pay-as-you-go</td><td>Enter key from console.anthropic.com</td></tr>
+        </table>
+
+        <div class="subsection-title">Verify Installation</div>
+        <code>Check that all security tools and malware analysis tools are working</code>
+        <p>Claude tests every tool and reports status. You can also verify manually:</p>
+        <code><span class="comment"># Core tools</span>
+nmap <span class="flag">--version</span>
+nuclei <span class="flag">-version</span>
+osqueryi <span class="flag">--version</span>
+
+<span class="comment"># Malware tools</span>
+yara64 <span class="flag">--version</span>
+capa <span class="flag">--version</span>
+hollows_hunter.exe <span class="flag">--version</span>
+floss <span class="flag">--version</span></code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ ENGAGEMENTS ═══════════════ -->
+    <div class="section" id="engagements">
+        <div class="section-title">Running Engagements</div>
+
+        <div class="subsection-title">Starting an Engagement</div>
+        <code>I'm starting a new external penetration test for Acme Corporation</code>
+        <p>Claude walks you through a structured intake questionnaire in conversational groups of 3-5 questions &mdash; not all at once. The intake covers:</p>
+        <ul>
+            <li><strong>Client Info</strong> &mdash; name, contacts, address</li>
+            <li><strong>Timeline</strong> &mdash; dates, testing windows, blackout periods, deployment freezes</li>
+            <li><strong>Authorization</strong> &mdash; signed letter, get-out-of-jail letter (red team/physical)</li>
+            <li><strong>Scope</strong> &mdash; in-scope targets, excluded assets, excluded attack types</li>
+            <li><strong>Emergency &amp; Communication</strong> &mdash; contacts, channels, escalation, update frequency</li>
+            <li><strong>Client Security Maturity</strong> &mdash; previous assessments, known vulns, defender awareness</li>
+            <li><strong>Connectivity</strong> &mdash; VPN, IP allowlisting, credentials, equipment</li>
+            <li><strong>Report Preferences</strong> &mdash; format, audience, branding, delivery, compliance mapping</li>
+            <li><strong>Type-Specific Questions</strong> &mdash; deep-dive questions for the engagement type</li>
+        </ul>
+        <p>Everything saves to a structured engagement folder with <code class="inline-code">engagement.json</code> and <code class="inline-code">scope.md</code>.</p>
+
+        <div class="subsection-title">Engagement Types</div>
+        <p>The intake questionnaire (<code class="inline-code">templates/engagements/engagement-intake.md</code>) supports all 10 types with core questions and type-specific deep-dives:</p>
+        <table>
+            <tr><th>Type</th><th>Code</th><th>Use When</th><th>Workflow Template</th></tr>
+            <tr><td>External Pentest</td><td>EXT</td><td>Testing from the internet</td><td><code class="inline-code">pentest-external.md</code></td></tr>
+            <tr><td>Internal Pentest</td><td>INT</td><td>Testing from inside the network</td><td>&mdash;</td></tr>
+            <tr><td>Web App Assessment</td><td>WEB</td><td>Testing web applications and APIs</td><td><code class="inline-code">webapp-assessment.md</code></td></tr>
+            <tr><td>Vulnerability Assessment</td><td>VA</td><td>Identifying vulns without exploitation</td><td><code class="inline-code">vuln-assessment.md</code></td></tr>
+            <tr><td>Incident Response</td><td>IR</td><td>Active incident &mdash; containment, eradication, recovery</td><td><code class="inline-code">incident-response.md</code></td></tr>
+            <tr><td>Forensic Analysis</td><td>FOR</td><td>Post-incident evidence collection and analysis</td><td>&mdash;</td></tr>
+            <tr><td>Red Team</td><td>RED</td><td>Full adversary simulation with stealth objectives</td><td>&mdash;</td></tr>
+            <tr><td>Compliance Audit</td><td>COMP</td><td>Testing against PCI-DSS, HIPAA, SOC 2, NIST, CMMC 2.0</td><td>&mdash;</td></tr>
+            <tr><td>Wireless Assessment</td><td>WIFI</td><td>Wireless network security testing</td><td>&mdash;</td></tr>
+            <tr><td>Cloud Security Review</td><td>CLOUD</td><td>AWS, Azure, GCP infrastructure and config review</td><td>&mdash;</td></tr>
+        </table>
+
+        <div class="subsection-title">Engagement Workflow</div>
+        <ol>
+            <li><strong>Reconnaissance</strong> &mdash; Discover and map targets</li>
+            <li><strong>Scanning</strong> &mdash; Identify vulnerabilities</li>
+            <li><strong>Exploitation</strong> (if authorized) &mdash; Validate findings</li>
+            <li><strong>Analysis</strong> &mdash; Assess risk and impact</li>
+            <li><strong>Reporting</strong> &mdash; Deliver findings to client</li>
+        </ol>
+
+        <div class="subsection-title">Managing Engagements</div>
+        <code><span class="comment"># Switch engagements</span>
+Switch to the Acme Corp engagement
+
+<span class="comment"># View all active</span>
+Show me all active engagements
+
+<span class="comment"># Close out</span>
+Close the current engagement and generate final deliverables</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ RECON ═══════════════ -->
+    <div class="section" id="recon">
+        <div class="section-title">Reconnaissance</div>
+        <p>Use natural language. Claude picks the right tool automatically.</p>
+        <code><span class="comment"># Network discovery</span>
+Discover all hosts on 192.168.1.0/24
+
+<span class="comment"># Port scanning</span>
+Run a full port scan on 10.0.0.5
+
+<span class="comment"># Service enumeration</span>
+Enumerate services on the open ports
+
+<span class="comment"># OS detection</span>
+Identify operating systems on the network
+
+<span class="comment"># Direct nmap commands work too</span>
+nmap <span class="flag">-sS -sV -O -p-</span> 192.168.1.1</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ VULN SCANNING ═══════════════ -->
+    <div class="section" id="vuln-scanning">
+        <div class="section-title">Vulnerability Scanning</div>
+        <code><span class="comment"># Full vulnerability scan (Nuclei)</span>
+Run a comprehensive vulnerability scan on target.com
+
+<span class="comment"># Critical/High only</span>
+Check for critical CVEs on 192.168.1.100
+
+<span class="comment"># Specific technology</span>
+Scan for WordPress vulnerabilities on blog.target.com
+
+<span class="comment"># Direct nuclei</span>
+nuclei <span class="flag">-u</span> https://target.com <span class="flag">-severity</span> critical,high</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ WEB APP ═══════════════ -->
+    <div class="section" id="webapp">
+        <div class="section-title">Web Application Testing</div>
+        <code><span class="comment"># SQL injection</span>
+Test the login page for SQL injection
+
+<span class="comment"># XSS</span>
+Check for cross-site scripting on the search form
+
+<span class="comment"># Full OWASP scan</span>
+Scan https://app.target.com for OWASP Top 10 vulnerabilities
+
+<span class="comment"># Directory discovery</span>
+Fuzz for hidden directories on target.com
+
+<span class="comment"># Auth testing</span>
+Test the authentication system for common vulnerabilities</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ MALWARE ═══════════════ -->
+    <div class="section" id="malware">
+        <div class="section-title">Malware Analysis</div>
+
+        <div class="danger-box">
+            <div class="label">&#x2623; Malware Handling</div>
+            <p>Always analyze suspicious files in an isolated environment when possible. HollowsHunter scans live processes safely without execution, but be cautious with unknown executables.</p>
+        </div>
+
+        <div class="subsection-title">Triage Workflow</div>
+        <p>Follow this order for systematic malware investigation:</p>
+
+        <code><span class="comment"># STEP 1: Is the system compromised? (run as admin)</span>
+hollows_hunter.exe
+<span class="comment"># Scans ALL running processes for injections, hollowing, hooks</span>
+
+<span class="comment"># STEP 2: What can this suspicious binary do?</span>
+capa suspicious.exe
+<span class="comment"># Maps capabilities to MITRE ATT&amp;CK framework</span>
+
+<span class="comment"># STEP 3: What strings are hidden inside?</span>
+floss suspicious.exe
+<span class="comment"># Decodes obfuscated C2 domains, URLs, registry keys</span>
+
+<span class="comment"># STEP 4: Match against known malware patterns</span>
+yara64 <span class="flag">-r</span> rules/ suspicious.exe
+<span class="comment"># Scan with YARA ruleset (Claude can write rules on the fly)</span>
+
+<span class="comment"># STEP 5: Check system persistence</span>
+osqueryi "SELECT * FROM startup_items;"
+osqueryi "SELECT * FROM scheduled_tasks;"
+
+<span class="comment"># STEP 6: Ask Claude to put it all together</span>
+Analyze these results and identify the malware family</code>
+
+        <div class="subsection-title">Natural Language Commands</div>
+        <code><span class="comment"># System-wide scan</span>
+Scan this system for in-memory malware
+
+<span class="comment"># File analysis</span>
+Analyze suspicious.exe for malware capabilities
+
+<span class="comment"># String extraction</span>
+Extract hidden strings from this malware sample
+
+<span class="comment"># Pattern matching</span>
+Write a YARA rule to detect this malware based on these IOCs
+
+<span class="comment"># Full investigation</span>
+This system may be compromised. Run a full malware triage.</code>
+
+        <div class="subsection-title">YARA Rule Writing</div>
+        <p>Claude can write YARA rules on the fly from indicators of compromise:</p>
+        <code><span class="comment"># From IOCs</span>
+Write a YARA rule to detect files containing these domains:
+evil-c2.com, badserver.net, malware-drop.xyz
+
+<span class="comment"># From FLOSS output</span>
+Based on these decoded strings, write a YARA rule for this malware family
+
+<span class="comment"># From capa results</span>
+This binary has keylogging and C2 capabilities. Write a detection rule.</code>
+
+        <div class="info-box">
+            <div class="label">Tip: JSON Output</div>
+            <p>Use <code class="inline-code">capa -j file.exe</code> and <code class="inline-code">floss -j file.exe</code> for structured JSON output that Claude can parse more accurately.</p>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ FORENSICS ═══════════════ -->
+    <div class="section" id="forensics">
+        <div class="section-title">Forensics &amp; Incident Response</div>
+
+        <div class="subsection-title">System Investigation</div>
+        <code><span class="comment"># Investigate a system</span>
+Analyze this Windows system for signs of compromise
+
+<span class="comment"># Process analysis</span>
+Check for suspicious processes and network connections
+
+<span class="comment"># Persistence hunting</span>
+Check all persistence mechanisms on this host
+
+<span class="comment"># Timeline building</span>
+Build a forensic timeline from the available evidence</code>
+
+        <div class="subsection-title">Network Forensics</div>
+        <code><span class="comment"># Analyze packet capture</span>
+Analyze this pcap file for suspicious activity
+
+<span class="comment"># Extract artifacts</span>
+Extract all HTTP requests from the capture
+
+<span class="comment"># DNS analysis</span>
+Show all DNS queries to identify C2 communication</code>
+
+        <div class="subsection-title">Artifact Collection</div>
+        <code><span class="comment"># Collect with Velociraptor</span>
+Collect forensic artifacts from this Windows system
+
+<span class="comment"># System interrogation with osquery</span>
+osqueryi "SELECT pid, name, path, cmdline FROM processes WHERE on_disk = 0;"
+osqueryi "SELECT * FROM logged_in_users;"
+osqueryi "SELECT * FROM listening_ports;"</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ DETECTION ═══════════════ -->
+    <div class="section" id="detection">
+        <div class="section-title">Detection Engineering</div>
+        <code><span class="comment"># Create Sigma rules</span>
+Create a Sigma rule to detect mimikatz execution
+
+<span class="comment"># Convert for your SIEM</span>
+Convert this Sigma rule to Splunk SPL format
+Convert this Sigma rule to Elastic Query DSL
+
+<span class="comment"># Detection from findings</span>
+Based on this attack, write detection rules for our SIEM</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ CODE REVIEW ═══════════════ -->
+    <div class="section" id="code-review">
+        <div class="section-title">Code Security Review</div>
+        <p>7 Trail of Bits skills for source code auditing:</p>
+        <code><span class="comment"># Static analysis</span>
+Run static analysis on this codebase for vulnerabilities
+
+<span class="comment"># Dangerous patterns</span>
+Check this code for sharp edges and dangerous API usage
+
+<span class="comment"># PR review</span>
+Review this pull request for security issues
+
+<span class="comment"># Fix verification</span>
+Verify this patch actually fixes the vulnerability
+
+<span class="comment"># Audit prep</span>
+Build security audit context for this application
+
+<span class="comment"># Custom rules</span>
+Create a Semgrep rule to detect hardcoded credentials</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ FINDINGS ═══════════════ -->
+    <div class="section" id="findings">
+        <div class="section-title">Documenting Findings</div>
+
+        <div class="subsection-title">Real-Time Documentation</div>
+        <p>Tell Claude about findings as you discover them:</p>
+        <code>I found an SQL injection vulnerability. The login page at
+https://app.target.com/login has a vulnerable username parameter.
+I was able to extract the database name using sqlmap.</code>
+        <p>Claude creates a finding record with severity, CVSS, CWE, and stores it in the engagement folder.</p>
+
+        <div class="subsection-title">Severity Scale</div>
+        <table>
+            <tr><th>Severity</th><th>CVSS</th><th>Criteria</th></tr>
+            <tr><td style="color: #ff3333;">Critical</td><td>9.0-10.0</td><td>RCE, auth bypass, full data breach</td></tr>
+            <tr><td style="color: #ff9900;">High</td><td>7.0-8.9</td><td>Significant data exposure, privilege escalation</td></tr>
+            <tr><td style="color: #ffff00;">Medium</td><td>4.0-6.9</td><td>Limited exposure, requires specific conditions</td></tr>
+            <tr><td style="color: #00d4ff;">Low</td><td>0.1-3.9</td><td>Minor impact, difficult to exploit</td></tr>
+            <tr><td style="color: #888;">Info</td><td>N/A</td><td>Best practice recommendations</td></tr>
+        </table>
+
+        <div class="subsection-title">Adding Evidence</div>
+        <code><span class="comment"># Screenshots</span>
+I have a screenshot of the SQLi proof saved as sqli-proof.png
+
+<span class="comment"># Tool output</span>
+Here's the Nmap output showing the open ports: [paste]
+
+<span class="comment"># Request/Response</span>
+The vulnerable request: POST /api/login ...
+
+<span class="comment"># Review findings</span>
+Show me all findings for this engagement
+What's the finding count by severity?</code>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ REPORTS ═══════════════ -->
+    <div class="section" id="reports">
+        <div class="section-title">Generating Reports</div>
+
+        <div class="subsection-title">Report Templates</div>
+        <table>
+            <tr><th>Template File</th><th>Purpose</th><th>Best For</th></tr>
+            <tr><td><code class="inline-code">executive-summary.md</code></td><td>1-3 page overview for management</td><td>All engagement types</td></tr>
+            <tr><td><code class="inline-code">technical-report.md</code></td><td>Full detailed findings with evidence, attack narrative, MITRE ATT&amp;CK mapping</td><td>Pentests, Web Apps, Red Team</td></tr>
+            <tr><td><code class="inline-code">vulnerability-assessment-report.md</code></td><td>Findings-focused with CVE tracking, patch management recs</td><td>Vulnerability Assessments</td></tr>
+            <tr><td><code class="inline-code">incident-response-report.md</code></td><td>Full IR lifecycle: timeline, MITRE mapping, IOCs, lessons learned</td><td>Incident Response</td></tr>
+            <tr><td><code class="inline-code">forensic-analysis-report.md</code></td><td>Evidence chain-of-custody, timeline reconstruction, legal-ready</td><td>Forensic Analysis</td></tr>
+            <tr><td><code class="inline-code">report-guide.md</code></td><td>Writing standards, style rules, statistics, compliance framework mapping</td><td>Reference for all reports</td></tr>
+        </table>
+
+        <div class="info-box">
+            <div class="label">Report Guide</div>
+            <p>The <code class="inline-code">report-guide.md</code> contains writing style rules (past tense, neutral observer, no first-person), severity calculations, bar chart formatting, narrative writing guidance, positive observations requirements, compliance framework mappings (PCI-DSS v4.0, NIST 800-53, HIPAA, CIS v8), and a quality checklist.</p>
+        </div>
+
+        <div class="subsection-title">Report Pairing</div>
+        <table>
+            <tr><th>Engagement Type</th><th>Primary Report</th><th>+ Executive Summary?</th></tr>
+            <tr><td>Pentest / Web App / Red Team</td><td>Technical Report</td><td>Yes</td></tr>
+            <tr><td>Vulnerability Assessment</td><td>Vulnerability Assessment Report</td><td>Yes</td></tr>
+            <tr><td>Incident Response</td><td>Incident Response Report</td><td>Optional</td></tr>
+            <tr><td>Forensic Analysis</td><td>Forensic Analysis Report</td><td>Optional</td></tr>
+            <tr><td>Compliance Audit</td><td>Technical Report + compliance mapping</td><td>Yes</td></tr>
+        </table>
+
+        <div class="subsection-title">Generating Reports</div>
+        <code><span class="comment"># Generate specific report</span>
+Generate an executive summary for this engagement
+
+<span class="comment"># Full technical report</span>
+Generate the complete technical report
+
+<span class="comment"># Incident response report</span>
+Generate the incident response report
+
+<span class="comment"># Forensic analysis report</span>
+Generate the forensic analysis report
+
+<span class="comment"># All deliverables</span>
+Generate all final deliverables for this engagement</code>
+
+        <p>Reports are generated as Markdown. Convert with Pandoc if available:</p>
+        <code>pandoc report.md -o report.pdf
+pandoc report.md -o report.docx</code>
+
+        <p>Templates are in <code class="inline-code">templates/reports/</code> &mdash; customize to match your branding. See the Report Guide for writing standards and quality checklists.</p>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ TOOL REFERENCE ═══════════════ -->
+    <div class="section" id="tool-reference">
+        <div class="section-title">Tool Reference</div>
+
+        <div class="subsection-title">Malware Analysis</div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">YARA v4.5.5</div>
+            <div class="tool-card-desc">Pattern-matching malware detection. Scan files and directories against rule sets.</div>
+            <code>yara64 <span class="flag">-r</span> rules/ suspect.exe         <span class="comment"># recursive rules</span>
+yara64 <span class="flag">-s</span> rule.yar file.dll            <span class="comment"># show matching strings</span>
+yarac64 rules/ compiled.yarc            <span class="comment"># compile rules</span>
+yara64 <span class="flag">-r</span> compiled.yarc C:\suspect\     <span class="comment"># scan directory</span></code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">capa v9.3.1 (Mandiant)</div>
+            <div class="tool-card-desc">Identify executable capabilities. Maps to MITRE ATT&amp;CK and MBC. 890+ rules.</div>
+            <code>capa suspect.exe                        <span class="comment"># analyze binary</span>
+capa <span class="flag">-v</span> suspect.exe                     <span class="comment"># verbose output</span>
+capa <span class="flag">-j</span> suspect.exe > report.json       <span class="comment"># JSON for Claude</span></code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">HollowsHunter v0.4.1.1</div>
+            <div class="tool-card-desc">System-wide in-memory malware scan. Detects hollowing, injection, hooks. Requires admin.</div>
+            <code>hollows_hunter.exe                      <span class="comment"># scan all processes</span>
+hollows_hunter.exe <span class="flag">/dir</span> output/         <span class="comment"># dump detected implants</span>
+hollows_hunter.exe <span class="flag">/loop</span>               <span class="comment"># continuous monitoring</span></code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">FLOSS v3.1.1 (Mandiant)</div>
+            <div class="tool-card-desc">Extract obfuscated strings from malware. Decodes stackstrings, tight strings, encrypted globals.</div>
+            <code>floss suspect.exe                       <span class="comment"># extract all strings</span>
+floss <span class="flag">-j</span> suspect.exe > strings.json     <span class="comment"># JSON for Claude</span>
+floss <span class="flag">--only</span> decoded suspect.exe        <span class="comment"># only obfuscated strings</span></code>
+        </div>
+
+        <div class="subsection-title">Network &amp; Scanning</div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">Nmap v7.92</div>
+            <div class="tool-card-desc">Network scanner. Host discovery, port scanning, service detection, OS fingerprinting, NSE scripts.</div>
+            <code>nmap <span class="flag">-sn</span> 192.168.1.0/24              <span class="comment"># host discovery</span>
+nmap <span class="flag">-sS -sV -p-</span> target               <span class="comment"># full scan + services</span>
+nmap <span class="flag">-A</span> target                          <span class="comment"># aggressive (OS + scripts)</span>
+nmap <span class="flag">--script vuln</span> target               <span class="comment"># vulnerability scripts</span></code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">Nuclei v3.6.2</div>
+            <div class="tool-card-desc">Template-based vulnerability scanner. 7000+ community templates. CVEs, misconfigs, default creds.</div>
+            <code>nuclei <span class="flag">-u</span> https://target.com            <span class="comment"># full scan</span>
+nuclei <span class="flag">-u</span> target <span class="flag">-severity</span> critical,high  <span class="comment"># critical/high only</span>
+nuclei <span class="flag">-u</span> target <span class="flag">-tags</span> cve,owasp        <span class="comment"># specific categories</span>
+nuclei <span class="flag">-update-templates</span>                <span class="comment"># update templates</span></code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">SQLMap</div>
+            <div class="tool-card-desc">Automated SQL injection detection and exploitation. 15+ database types.</div>
+            <code>python sqlmap.py <span class="flag">-u</span> "https://target/page?id=1"
+python sqlmap.py <span class="flag">-u</span> target <span class="flag">--data</span>="user=test"
+python sqlmap.py <span class="flag">-u</span> target <span class="flag">--dbs</span>         <span class="comment"># dump databases</span></code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">TShark / Wireshark</div>
+            <div class="tool-card-desc">Network packet capture and analysis. Read pcap files, filter protocols, extract artifacts.</div>
+            <code>tshark <span class="flag">-r</span> capture.pcap                  <span class="comment"># read capture</span>
+tshark <span class="flag">-r</span> capture.pcap <span class="flag">-Y</span> "http"        <span class="comment"># filter HTTP</span>
+tshark <span class="flag">-r</span> capture.pcap <span class="flag">-T fields -e</span> ip.dst | sort -u</code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">OWASP ZAP</div>
+            <div class="tool-card-desc">Web application security scanner. Automated crawling, active/passive scanning.</div>
+            <code>zap-baseline.py <span class="flag">-t</span> https://target.com    <span class="comment"># baseline scan</span>
+zap-full-scan.py <span class="flag">-t</span> https://target.com   <span class="comment"># full active scan</span></code>
+        </div>
+
+        <div class="subsection-title">Forensics &amp; IR</div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">osquery v5.10.2</div>
+            <div class="tool-card-desc">SQL-based endpoint investigation. 200+ tables: processes, users, network, registry, startup items.</div>
+            <code>osqueryi "SELECT pid, name, path FROM processes WHERE on_disk = 0;"
+osqueryi "SELECT * FROM startup_items;"
+osqueryi "SELECT * FROM listening_ports;"
+osqueryi <span class="flag">--json</span> "SELECT * FROM users;"</code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">Velociraptor v0.75.3</div>
+            <div class="tool-card-desc">Endpoint forensics and artifact collection. VQL query language.</div>
+            <code>velociraptor.exe artifacts collect Windows.Forensics.Timeline
+velociraptor.exe artifacts collect Windows.Detection.Yara</code>
+        </div>
+
+        <div class="subsection-title">Utilities</div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">ffuf v2.1.0</div>
+            <div class="tool-card-desc">Fast web fuzzer. Directory discovery, parameter fuzzing, vhost enumeration.</div>
+            <code>ffuf <span class="flag">-u</span> https://target/FUZZ <span class="flag">-w</span> wordlist.txt
+ffuf <span class="flag">-u</span> "https://target/page?FUZZ=test" <span class="flag">-w</span> params.txt</code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">Gitleaks v8.30.0</div>
+            <div class="tool-card-desc">Detect hardcoded secrets in git repos. API keys, passwords, tokens.</div>
+            <code>gitleaks detect <span class="flag">-v</span>
+gitleaks detect <span class="flag">--source</span> /path/to/repo <span class="flag">-v</span></code>
+        </div>
+
+        <div class="tool-card">
+            <div class="tool-card-name">Hashcat</div>
+            <div class="tool-card-desc">Password cracking. 300+ hash types. GPU accelerated.</div>
+            <code>hashcat <span class="flag">-m 1000</span> hashes.txt wordlist.txt  <span class="comment"># NTLM</span>
+hashcat <span class="flag">-m 1000</span> hashes.txt <span class="flag">--show</span>       <span class="comment"># show cracked</span></code>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ BEST PRACTICES ═══════════════ -->
+    <div class="section" id="best-practices">
+        <div class="section-title">Best Practices</div>
+
+        <div class="warn-box">
+            <div class="label">Authorization</div>
+            <p><strong>Always get written authorization before testing.</strong> Keep the authorization letter in the engagement folder. Verify scope before each test. Stop immediately if scope is unclear.</p>
+        </div>
+
+        <ul>
+            <li><strong>Document as you go</strong> &mdash; don't wait until the end. Tell Claude about findings immediately.</li>
+            <li><strong>Capture evidence</strong> &mdash; screenshot everything important, save tool output, note timestamps.</li>
+            <li><strong>Use engagements</strong> &mdash; even for quick jobs. Keeps everything organized for reporting.</li>
+            <li><strong>Back up</strong> &mdash; periodically copy <code class="inline-code">engagements/</code> to a secure location.</li>
+            <li><strong>Report critical findings immediately</strong> &mdash; don't wait for the final report.</li>
+            <li><strong>Malware triage order</strong> &mdash; HollowsHunter &rarr; capa &rarr; FLOSS &rarr; YARA &rarr; osquery.</li>
+            <li><strong>JSON output</strong> &mdash; use <code class="inline-code">-j</code> flag on capa/FLOSS for better Claude analysis.</li>
+        </ul>
+    </div>
+
+    <hr>
+
+    <!-- ═══════════════ TROUBLESHOOTING ═══════════════ -->
+    <div class="section" id="troubleshooting">
+        <div class="section-title">Troubleshooting</div>
+
+        <div class="subsection-title">"Tool not found"</div>
+        <p>Check that <code class="inline-code">start-claude.sh</code> has correct PATH entries. The malware tools should be at <code class="inline-code">tools/yara/</code>, <code class="inline-code">tools/capa/</code>, <code class="inline-code">tools/hollows_hunter/</code>, <code class="inline-code">tools/floss/</code>.</p>
+
+        <div class="subsection-title">HollowsHunter "Access Denied"</div>
+        <p>HollowsHunter requires <strong>administrator privileges</strong> to scan process memory. Right-click ClaudeStick.bat and select "Run as administrator", or launch from an elevated terminal.</p>
+
+        <div class="subsection-title">Nmap permission errors</div>
+        <p>Raw scans (<code class="inline-code">-sS</code>) need Npcap. Install from <code class="inline-code">tools\nmap\nmap-7.92\npcap-1.50.exe</code>. Connect scans (<code class="inline-code">-sT</code>) work without it.</p>
+
+        <div class="subsection-title">SQLMap not working</div>
+        <p>SQLMap is Python-based. Run as: <code class="inline-code">python sqlmap.py -u "http://target"</code></p>
+
+        <div class="subsection-title">Nuclei template errors</div>
+        <p>Run <code class="inline-code">nuclei -update-templates</code> to download the latest templates.</p>
+
+        <div class="subsection-title">SmartScreen warning</div>
+        <p>Expected for unsigned portable apps. Click "More info" then "Run anyway".</p>
+
+        <div class="subsection-title">Keyboard Shortcuts</div>
+        <table>
+            <tr><th>Key</th><th>Action</th></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Cancel current operation</td></tr>
+            <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Clear screen</td></tr>
+            <tr><td><kbd>Up Arrow</kbd></td><td>Previous command</td></tr>
+            <tr><td><kbd>Tab</kbd></td><td>Autocomplete</td></tr>
+        </table>
+    </div>
+
+    <hr>
+
+    <div class="info-box">
+        <div class="label">Need More Help?</div>
+        <p>Ask Claude: "What security skills do I have?" or "How do I use capa?" &mdash; Claude knows every tool on your drive.</p>
+    </div>
+
+    <div class="footer">
+        ClaudeStick Security Edition NVMe &bull; Forgeborn &bull; Vibe coded with Claude<br>
+        15 AI Skills &bull; 14 Portable Tools &bull; 4 Malware Analysis Tools &bull; Zero Installation
+    </div>
+
+</div>
+</body>
+</html>

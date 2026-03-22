@@ -1,0 +1,66 @@
+# ============================================================
+# ClaudeStick Security Edition - .gitignore
+# Keep only custom content (skills, templates, scripts, docs)
+# Everything else is downloaded by setup.ps1
+# ============================================================
+
+# --- Portable tools (downloaded by setup.ps1) ---
+tools/nmap/
+tools/nuclei/
+tools/sqlmap/
+tools/osquery/
+tools/velociraptor/
+tools/ffuf/
+tools/gitleaks/
+tools/wireshark/
+tools/zap/
+tools/yara/
+tools/capa/
+tools/hollows_hunter/
+tools/floss/
+tools/apktool/
+tools/netexec/
+tools/kerbrute/
+tools/DomainPasswordSpray/
+tools/mentalist/
+tools/hashcat/
+tools/hashcat-rules/
+tools/semgrep/
+
+# --- Wordlists (large, downloaded by setup.ps1) ---
+tools/wordlists/
+
+# --- Portable runtimes ---
+runtimes/
+
+# --- Portable Git ---
+git/
+
+# --- Claude binary ---
+bin/
+
+# --- Engagement data (sensitive, per-client) ---
+engagements/
+
+# --- Tool output ---
+tools-output/
+
+# --- User config & credentials ---
+config/.claude-api-key
+config/.local/
+
+# --- Local Claude settings (session-specific) ---
+.claude/settings.local.json
+
+# --- Temp / OS files ---
+*.tmp
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Old download scripts (replaced by setup.ps1) ---
+# scripts/download-tools.ps1
+# scripts/download-ad-tools.ps1
+# scripts/download-failed-tools.ps1
+# scripts/download-zap-wireshark.ps1

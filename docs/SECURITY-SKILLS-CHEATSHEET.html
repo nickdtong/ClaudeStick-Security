@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClaudeStick NVMe - Security Skills &amp; Tools Cheatsheet</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a0a0f;
+            color: #c8c8d0;
+            font-family: 'Segoe UI', 'Consolas', monospace;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* Scanline overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0, 255, 136, 0.015) 2px, rgba(0, 255, 136, 0.015) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #00ff8830;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 2.2em;
+            font-weight: 900;
+            background: linear-gradient(90deg, #00ff88, #00d4ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            color: #00ff8899;
+            font-size: 0.85em;
+            margin-top: 6px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .tagline {
+            color: #555;
+            font-style: italic;
+            margin-top: 10px;
+            font-size: 0.8em;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            padding: 8px 0;
+            border-bottom: 1px solid #00ff8830;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title .icon { font-size: 1.2em; }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 15px;
+        }
+
+        /* Card */
+        .card {
+            background: linear-gradient(135deg, #111118 0%, #0d0d14 100%);
+            border: 1px solid #1a1a2e;
+            border-radius: 6px;
+            padding: 16px;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            border-color: #00ff8850;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.05);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 3px; height: 100%;
+        }
+
+        .card.skill::before { background: #00d4ff; }
+        .card.tool::before { background: #ff00ff; }
+        .card.malware::before { background: #ff3333; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .card-name {
+            font-weight: 700;
+            font-size: 1em;
+            color: #fff;
+        }
+
+        .card-badge {
+            font-size: 0.65em;
+            padding: 2px 8px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .badge-skill { background: #00d4ff20; color: #00d4ff; border: 1px solid #00d4ff40; }
+        .badge-tool { background: #ff00ff20; color: #ff00ff; border: 1px solid #ff00ff40; }
+        .badge-malware { background: #ff333320; color: #ff3333; border: 1px solid #ff333340; }
+        .badge-tob { background: #ff990020; color: #ff9900; border: 1px solid #ff990040; }
+        .badge-secops { background: #00ff8820; color: #00ff88; border: 1px solid #00ff8840; }
+
+        .card-desc {
+            font-size: 0.82em;
+            color: #888;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .card-cmd {
+            background: #0a0a0f;
+            border: 1px solid #1a1a2e;
+            border-radius: 4px;
+            padding: 8px 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 0.78em;
+            color: #00ff88;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .card-cmd .comment { color: #555; }
+        .card-cmd .flag { color: #00d4ff; }
+
+        /* Stats bar */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 15px 0;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 2em;
+            font-weight: 900;
+            color: #00ff88;
+        }
+
+        .stat-label {
+            font-size: 0.7em;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            border-top: 1px solid #1a1a2e;
+            color: #333;
+            font-size: 0.75em;
+        }
+
+        .footer a { color: #00ff8860; text-decoration: none; }
+
+        /* Removed skills note */
+        .removed {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 12px 16px;
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .removed strong { color: #888; }
+
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+            .stats { flex-wrap: wrap; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <div class="logo">ClaudeStick Security Edition NVMe</div>
+        <div class="subtitle">Skills &amp; Tools Cheatsheet</div>
+        <div class="tagline">"Speak softly. Carry ClaudeStick." &mdash; Claudy Roosevelt</div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="stat-num">15</div><div class="stat-label">AI Skills</div></div>
+        <div class="stat"><div class="stat-num">14</div><div class="stat-label">Portable Tools</div></div>
+        <div class="stat"><div class="stat-num">4</div><div class="stat-label">Malware Tools</div></div>
+        <div class="stat"><div class="stat-num">11</div><div class="stat-label">Templates</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Install Required</div></div>
+    </div>
+
+    <!-- ═══════════════ MALWARE ANALYSIS ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x2623;</span> Malware Analysis Tools</div>
+        <div class="grid">
+
+            <div class="card malware">
+                <div class="card-header">
+                    <span class="card-name">YARA</span>
+                    <span class="card-badge badge-malware">v4.5.5 &bull; BSD</span>
+                </div>
+                <div class="card-desc">Pattern-matching engine for identifying and classifying malware. Write rules to detect malware families by textual or binary patterns. Claude writes rules on the fly from IOCs.</div>
+                <div class="card-cmd"><span class="comment"># Scan a file against rules</span>
+yara64 <span class="flag">-r</span> rules/ suspicious.exe
+
+<span class="comment"># Scan entire directory</span>
+yara64 <span class="flag">-r</span> my_rules.yar C:\suspect_folder\
+
+<span class="comment"># Show matching strings</span>
+yara64 <span class="flag">-s</span> rules.yar malware.dll</div>
+            </div>
+
+            <div class="card malware">
+                <div class="card-header">
+                    <span class="card-name">capa</span>
+                    <span class="card-badge badge-malware">v9.3.1 &bull; Mandiant</span>
+                </div>
+                <div class="card-desc">Auto-identifies capabilities in executables &mdash; backdoor, keylogger, C2, persistence, evasion. Maps to MITRE ATT&amp;CK and MBC. 890+ built-in rules. Instant behavioral profile without execution.</div>
+                <div class="card-cmd"><span class="comment"># Analyze a suspicious binary</span>
+capa suspicious.exe
+
+<span class="comment"># JSON output for Claude analysis</span>
+capa <span class="flag">-j</span> suspicious.exe > capa_report.json
+
+<span class="comment"># Verbose with ATT&amp;CK mapping</span>
+capa <span class="flag">-v</span> suspicious.exe</div>
+            </div>
+
+            <div class="card malware">
+                <div class="card-header">
+                    <span class="card-name">HollowsHunter</span>
+                    <span class="card-badge badge-malware">v0.4.1.1 &bull; hasherezade</span>
+                </div>
+                <div class="card-desc">System-wide in-memory malware scan. Detects process hollowing, DLL injection, reflective loading, shellcode, API hooks. Scans ALL running processes at once. Wraps PE-sieve. Run as admin.</div>
+                <div class="card-cmd"><span class="comment"># Scan all processes (run as admin)</span>
+hollows_hunter.exe
+
+<span class="comment"># Scan and dump detected implants</span>
+hollows_hunter.exe <span class="flag">/dir</span> output_folder
+
+<span class="comment"># Continuous monitoring loop</span>
+hollows_hunter.exe <span class="flag">/loop</span></div>
+            </div>
+
+            <div class="card malware">
+                <div class="card-header">
+                    <span class="card-name">FLOSS</span>
+                    <span class="card-badge badge-malware">v3.1.1 &bull; Mandiant</span>
+                </div>
+                <div class="card-desc">Extracts obfuscated strings from malware that regular strings misses. Decodes stackstrings, tight strings, encrypted globals. Finds hidden C2 domains, registry keys, file paths, URLs.</div>
+                <div class="card-cmd"><span class="comment"># Extract all strings including obfuscated</span>
+floss suspicious.exe
+
+<span class="comment"># JSON output for Claude analysis</span>
+floss <span class="flag">-j</span> suspicious.exe > strings.json
+
+<span class="comment"># Only decoded (obfuscated) strings</span>
+floss <span class="flag">--only</span> decoded suspicious.exe</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ NETWORK & RECON ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x1F50D;</span> Network &amp; Reconnaissance</div>
+        <div class="grid">
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/recon-nmap</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">Network scanning, port enumeration, OS detection, service fingerprinting. NSE script engine for vulnerability detection.</div>
+                <div class="card-cmd"><span class="comment"># Host discovery</span>
+nmap <span class="flag">-sn</span> 192.168.1.0/24
+
+<span class="comment"># Full port + service scan</span>
+nmap <span class="flag">-sS -sV -p-</span> target
+
+<span class="comment"># Vuln scripts</span>
+nmap <span class="flag">--script vuln</span> target</div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/analysis-tshark</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">Network packet capture and analysis. Read pcap files, filter protocols, extract artifacts. CLI Wireshark.</div>
+                <div class="card-cmd"><span class="comment"># Read capture file</span>
+tshark <span class="flag">-r</span> capture.pcap
+
+<span class="comment"># Filter HTTP traffic</span>
+tshark <span class="flag">-r</span> capture.pcap <span class="flag">-Y</span> "http"
+
+<span class="comment"># Extract unique IPs</span>
+tshark <span class="flag">-r</span> capture.pcap <span class="flag">-T fields -e</span> ip.dst | sort -u</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ VULN SCANNING ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x26A0;</span> Vulnerability Scanning &amp; Web App Testing</div>
+        <div class="grid">
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/dast-nuclei</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">Template-based vulnerability scanner. 7000+ community templates covering CVEs, misconfigs, default creds, exposed panels.</div>
+                <div class="card-cmd"><span class="comment"># Full scan</span>
+nuclei <span class="flag">-u</span> https://target.com
+
+<span class="comment"># Critical/High only</span>
+nuclei <span class="flag">-u</span> https://target.com <span class="flag">-severity</span> critical,high
+
+<span class="comment"># Update templates</span>
+nuclei <span class="flag">-update-templates</span></div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/dast-zap</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">OWASP ZAP web application security scanner. Automated crawling, active/passive scanning, OWASP Top 10 coverage.</div>
+                <div class="card-cmd"><span class="comment"># Baseline scan</span>
+zap-baseline.py <span class="flag">-t</span> https://target.com
+
+<span class="comment"># Full active scan</span>
+zap-full-scan.py <span class="flag">-t</span> https://target.com</div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/webapp-sqlmap</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">Automated SQL injection detection and exploitation. Supports MySQL, PostgreSQL, MSSQL, Oracle, SQLite, and more.</div>
+                <div class="card-cmd"><span class="comment"># Test GET parameter</span>
+python sqlmap.py <span class="flag">-u</span> "https://target/page?id=1"
+
+<span class="comment"># Test POST data</span>
+python sqlmap.py <span class="flag">-u</span> "https://target" <span class="flag">--data</span>="user=test"
+
+<span class="comment"># Dump databases</span>
+python sqlmap.py <span class="flag">-u</span> "https://target/page?id=1" <span class="flag">--dbs</span></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ FORENSICS & IR ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x1F6E1;</span> Forensics &amp; Incident Response</div>
+        <div class="grid">
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/forensics-osquery</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">SQL-based endpoint investigation. Query processes, users, network connections, startup items, registry, installed software, and 200+ other tables.</div>
+                <div class="card-cmd"><span class="comment"># Find suspicious processes</span>
+osqueryi "SELECT pid, name, path FROM processes WHERE on_disk = 0;"
+
+<span class="comment"># Check persistence</span>
+osqueryi "SELECT * FROM startup_items;"
+
+<span class="comment"># Listening ports</span>
+osqueryi "SELECT * FROM listening_ports;"</div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/ir-velociraptor</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">Endpoint visibility and digital forensics. VQL query language for artifact collection, timeline analysis, and evidence gathering.</div>
+                <div class="card-cmd"><span class="comment"># Collect artifacts</span>
+velociraptor.exe artifacts collect Windows.Forensics.Timeline
+
+<span class="comment"># Hunt for IOCs</span>
+velociraptor.exe artifacts collect Windows.Detection.Yara</div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/detection-sigma</span>
+                    <span class="card-badge badge-secops">SecOps</span>
+                </div>
+                <div class="card-desc">Universal SIEM detection rule creation. Write vendor-agnostic rules, convert to Splunk, Elastic, QRadar, Sentinel, and more.</div>
+                <div class="card-cmd"><span class="comment"># Claude writes Sigma rules from attack descriptions</span>
+<span class="comment"># "Create a Sigma rule to detect mimikatz execution"</span>
+<span class="comment"># "Convert this rule to Splunk SPL format"</span></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ CODE ANALYSIS ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x1F4BB;</span> Code Analysis &amp; Security Review</div>
+        <div class="grid">
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/static-analysis</span>
+                    <span class="card-badge badge-tob">Trail of Bits</span>
+                </div>
+                <div class="card-desc">CodeQL, Semgrep, and SARIF parsing for vulnerability detection in source code. Automated static analysis across multiple languages.</div>
+                <div class="card-cmd"><span class="comment"># "Run static analysis on this codebase"</span>
+<span class="comment"># "Find SQL injection vulnerabilities in src/"</span>
+semgrep <span class="flag">--config auto</span> src/</div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/semgrep-rule-creator</span>
+                    <span class="card-badge badge-tob">Trail of Bits</span>
+                </div>
+                <div class="card-desc">Create production-quality Semgrep rules with test-driven development. Custom vulnerability detection patterns.</div>
+                <div class="card-cmd"><span class="comment"># "Create a Semgrep rule to detect hardcoded API keys"</span>
+<span class="comment"># "Write a rule for unsafe deserialization in Java"</span></div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/sharp-edges</span>
+                    <span class="card-badge badge-tob">Trail of Bits</span>
+                </div>
+                <div class="card-desc">Find error-prone APIs, dangerous defaults, and risky code patterns. Covers 15 languages including C, Python, Go, Rust, Java, JavaScript.</div>
+                <div class="card-cmd"><span class="comment"># "Check this code for dangerous API usage"</span>
+<span class="comment"># "Find sharp edges in the crypto implementation"</span></div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/audit-context-building</span>
+                    <span class="card-badge badge-tob">Trail of Bits</span>
+                </div>
+                <div class="card-desc">Deep architectural analysis before vulnerability hunting. Map attack surface, trust boundaries, data flows, and access controls.</div>
+                <div class="card-cmd"><span class="comment"># "Build security audit context for this project"</span>
+<span class="comment"># "Map the attack surface of this application"</span></div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/differential-review</span>
+                    <span class="card-badge badge-tob">Trail of Bits</span>
+                </div>
+                <div class="card-desc">Security-focused code change review with blast radius analysis. Catch vulnerabilities introduced in PRs and commits.</div>
+                <div class="card-cmd"><span class="comment"># "Review this PR for security issues"</span>
+<span class="comment"># "Analyze the security impact of these changes"</span></div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/fix-review</span>
+                    <span class="card-badge badge-tob">Trail of Bits</span>
+                </div>
+                <div class="card-desc">Verify security fixes actually address findings without introducing new bugs. Match fixes to vulnerability reports.</div>
+                <div class="card-cmd"><span class="comment"># "Verify this fix addresses the XSS finding"</span>
+<span class="comment"># "Does this patch introduce any new vulnerabilities?"</span></div>
+            </div>
+
+            <div class="card skill">
+                <div class="card-header">
+                    <span class="card-name">/firebase-apk-scanner</span>
+                    <span class="card-badge badge-tob">Trail of Bits</span>
+                </div>
+                <div class="card-desc">Scan Android APKs for Firebase misconfigurations. Find exposed databases, insecure rules, leaked API keys.</div>
+                <div class="card-cmd"><span class="comment"># "Scan this APK for Firebase issues"</span>
+apktool d target.apk <span class="flag">-o</span> decompiled/</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ UTILITIES ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x1F527;</span> Utilities</div>
+        <div class="grid">
+
+            <div class="card tool">
+                <div class="card-header">
+                    <span class="card-name">ffuf</span>
+                    <span class="card-badge badge-tool">v2.1.0</span>
+                </div>
+                <div class="card-desc">Fast web fuzzer. Directory discovery, parameter fuzzing, vhost enumeration.</div>
+                <div class="card-cmd"><span class="comment"># Directory fuzzing</span>
+ffuf <span class="flag">-u</span> https://target/FUZZ <span class="flag">-w</span> wordlist.txt
+
+<span class="comment"># Parameter fuzzing</span>
+ffuf <span class="flag">-u</span> "https://target/page?FUZZ=test" <span class="flag">-w</span> params.txt</div>
+            </div>
+
+            <div class="card tool">
+                <div class="card-header">
+                    <span class="card-name">Gitleaks</span>
+                    <span class="card-badge badge-tool">v8.30.0</span>
+                </div>
+                <div class="card-desc">Detect hardcoded secrets in git repos. API keys, passwords, tokens, private keys.</div>
+                <div class="card-cmd"><span class="comment"># Scan current repo</span>
+gitleaks detect <span class="flag">-v</span>
+
+<span class="comment"># Scan a directory</span>
+gitleaks detect <span class="flag">--source</span> /path/to/repo <span class="flag">-v</span></div>
+            </div>
+
+            <div class="card tool">
+                <div class="card-header">
+                    <span class="card-name">Hashcat</span>
+                    <span class="card-badge badge-tool">Portable</span>
+                </div>
+                <div class="card-desc">Password cracking with GPU acceleration. Supports 300+ hash types.</div>
+                <div class="card-cmd"><span class="comment"># Dictionary attack on NTLM</span>
+hashcat <span class="flag">-m 1000</span> hashes.txt wordlist.txt
+
+<span class="comment"># Show cracked passwords</span>
+hashcat <span class="flag">-m 1000</span> hashes.txt <span class="flag">--show</span></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ TEMPLATES & REPORTING ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x1F4CB;</span> Templates &amp; Reporting</div>
+        <div class="grid">
+
+            <div class="card tool">
+                <div class="card-header">
+                    <span class="card-name">Engagement Intake</span>
+                    <span class="card-badge badge-tool">Questionnaire</span>
+                </div>
+                <div class="card-desc">Structured intake for 10 engagement types. Walks through client info, scope, timeline, authorization, communication, and type-specific questions conversationally.</div>
+                <div class="card-cmd"><span class="comment"># Start any engagement type</span>
+"I'm starting a new external pentest for Acme Corp"
+"New incident response engagement"
+"Start a vulnerability assessment"
+
+<span class="comment"># Types: EXT, INT, WEB, VA, IR, FOR, RED, COMP, WIFI, CLOUD</span></div>
+            </div>
+
+            <div class="card tool">
+                <div class="card-header">
+                    <span class="card-name">Engagement Workflows</span>
+                    <span class="card-badge badge-tool">5 Templates</span>
+                </div>
+                <div class="card-desc">Phase-by-phase workflows with tasks, tool commands, and deliverables for each engagement type.</div>
+                <div class="card-cmd"><span class="comment"># Available workflows:</span>
+pentest-external.md    <span class="comment"># 5-phase: Recon → Vuln → Exploit → Post → Report</span>
+webapp-assessment.md   <span class="comment"># 8-phase: OWASP Top 10 coverage</span>
+vuln-assessment.md     <span class="comment"># 4-phase: Discovery → Scan → Analyze → Report</span>
+incident-response.md   <span class="comment"># 5-phase: Contain → Investigate → Eradicate → Recover → Lessons</span>
+engagement-intake.md   <span class="comment"># Universal intake questionnaire</span></div>
+            </div>
+
+            <div class="card tool">
+                <div class="card-header">
+                    <span class="card-name">Report Templates</span>
+                    <span class="card-badge badge-tool">6 Templates</span>
+                </div>
+                <div class="card-desc">Professional report templates with placeholder variables, severity charts, compliance mapping, and remediation roadmaps. Plus a comprehensive report writing guide.</div>
+                <div class="card-cmd"><span class="comment"># Available reports:</span>
+executive-summary.md              <span class="comment"># 1-3 pages for management</span>
+technical-report.md               <span class="comment"># Full findings + attack narrative</span>
+vulnerability-assessment-report.md <span class="comment"># VA-specific with CVE tracking</span>
+incident-response-report.md       <span class="comment"># IR lifecycle + MITRE ATT&amp;CK</span>
+forensic-analysis-report.md       <span class="comment"># Chain of custody, legal-ready</span>
+report-guide.md                   <span class="comment"># Writing standards &amp; quality checklist</span></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════ MALWARE TRIAGE WORKFLOW ═══════════════ -->
+    <div class="section">
+        <div class="section-title"><span class="icon">&#x1F9EA;</span> Malware Triage Workflow</div>
+        <div class="card" style="border-color: #ff333340;">
+            <div class="card-cmd" style="font-size: 0.85em; line-height: 1.8;">
+<span class="comment"># STEP 1: Is the system compromised?</span>
+hollows_hunter.exe                     <span class="comment"># scan all processes for injections (admin)</span>
+
+<span class="comment"># STEP 2: What can this binary do?</span>
+capa suspicious.exe                    <span class="comment"># capability ID → ATT&amp;CK mapping</span>
+
+<span class="comment"># STEP 3: What's hidden in the strings?</span>
+floss suspicious.exe                   <span class="comment"># decode obfuscated C2 domains, URLs, keys</span>
+
+<span class="comment"># STEP 4: Match against known patterns</span>
+yara64 <span class="flag">-r</span> rules/ suspicious.exe        <span class="comment"># scan with YARA ruleset</span>
+
+<span class="comment"># STEP 5: Check persistence</span>
+osqueryi "SELECT * FROM startup_items;" <span class="comment"># autostart entries</span>
+
+<span class="comment"># STEP 6: Ask Claude to interpret everything</span>
+<span class="comment"># "Analyze these results and generate a YARA rule for this malware"</span></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        ClaudeStick Security Edition NVMe &bull; Forgeborn &bull; Vibe coded with Claude<br>
+        15 AI Skills &bull; 14 Portable Tools &bull; 4 Malware Analysis Tools &bull; 11 Templates &bull; Zero Installation
+    </div>
+
+</div>
+</body>
+</html>

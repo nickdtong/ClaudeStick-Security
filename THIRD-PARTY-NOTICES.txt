@@ -1,0 +1,201 @@
+================================================================================
+                          THIRD-PARTY NOTICES
+                   ClaudeStick Security Edition NVMe
+================================================================================
+
+This product includes third-party software and content subject to the following
+licenses and attribution requirements.
+
+--------------------------------------------------------------------------------
+CLAUDE CODE
+--------------------------------------------------------------------------------
+
+Claude Code is developed and maintained by Anthropic, PBC.
+https://www.anthropic.com
+
+Your use of Claude Code requires agreement to Anthropic's Terms of Service
+and a valid Anthropic account (API key or Claude subscription).
+
+--------------------------------------------------------------------------------
+PORTABLE GIT
+--------------------------------------------------------------------------------
+
+Git for Windows - Portable Edition
+https://git-scm.com
+
+Git is free and open source software distributed under the GNU General Public
+License version 2 (GPLv2).
+
+--------------------------------------------------------------------------------
+SECURITY SKILLS
+--------------------------------------------------------------------------------
+
+This product includes security skills from two sources:
+
+================================================================================
+1. TRAIL OF BITS SKILLS MARKETPLACE
+================================================================================
+
+https://github.com/trailofbits/skills
+
+Copyright (c) Trail of Bits, Inc.
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+License (CC BY-SA 4.0).
+
+You are free to:
+- Share: copy and redistribute the material in any medium or format
+- Adapt: remix, transform, and build upon the material for any purpose
+
+Under the following terms:
+- Attribution: You must give appropriate credit, provide a link to the
+  license, and indicate if changes were made.
+- ShareAlike: If you remix, transform, or build upon the material, you must
+  distribute your contributions under the same license.
+
+Full license text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Included skills from Trail of Bits (7 skills):
+
+Code Auditing:
+- static-analysis: CodeQL, Semgrep, and SARIF parsing toolkit
+- differential-review: Security-focused code change review with blast radius
+- sharp-edges: Identify error-prone APIs and dangerous configurations
+- fix-review: Verify fix commits address findings without introducing bugs
+- audit-context-building: Deep architectural analysis for security audits
+- semgrep-rule-creator: Create custom Semgrep vulnerability detection rules
+
+Mobile Security:
+- firebase-apk-scanner: Android APK Firebase security scanning
+
+================================================================================
+2. SECOPSAGENTKIT
+================================================================================
+
+https://github.com/AgentSecOps/SecOpsAgentKit
+
+Copyright (c) AgentSecOps
+
+Dual-licensed:
+- Documentation (skill markdown files): CC BY-SA 4.0
+- Code (scripts, configurations): CC BY-SA 4.0 and Mozilla Public License 2.0
+
+Full license text: https://github.com/AgentSecOps/SecOpsAgentKit/blob/main/LICENSE.md
+
+Included skills from SecOpsAgentKit (8 skills):
+
+Network Reconnaissance:
+- recon-nmap: Network discovery and security auditing with Nmap
+
+Dynamic Application Security Testing (DAST):
+- dast-nuclei: Template-based vulnerability scanning (7000+ templates)
+- dast-zap: OWASP ZAP web application security scanner
+- webapp-sqlmap: Automated SQL injection detection and exploitation
+
+Incident Response & Forensics:
+- forensics-osquery: SQL-based endpoint investigation and analysis
+- ir-velociraptor: Endpoint visibility and digital forensics (DFIR)
+- detection-sigma: Universal SIEM detection rule creation
+
+Network Analysis:
+- analysis-tshark: Network traffic analysis and packet inspection
+
+--------------------------------------------------------------------------------
+MALWARE ANALYSIS TOOLS
+--------------------------------------------------------------------------------
+
+================================================================================
+3. YARA
+================================================================================
+
+https://github.com/VirusTotal/yara
+Version: 4.5.5
+
+Copyright (c) 2007-2024, The YARA Authors. All Rights Reserved.
+
+Licensed under the BSD 3-Clause License.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice.
+2. Redistributions in binary form must reproduce the above copyright notice.
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products without specific prior written
+   permission.
+
+Full license: https://github.com/VirusTotal/yara/blob/master/COPYING
+
+================================================================================
+4. CAPA (Mandiant FLARE)
+================================================================================
+
+https://github.com/mandiant/capa
+Version: 9.3.1
+
+Copyright (c) 2020, Mandiant, Inc. All rights reserved.
+
+Licensed under the Apache License, Version 2.0.
+
+You may obtain a copy of the License at:
+http://www.apache.org/licenses/LICENSE-2.0
+
+================================================================================
+5. HOLLOWS HUNTER (hasherezade)
+================================================================================
+
+https://github.com/hasherezade/hollows_hunter
+Version: 0.4.1.1
+
+Copyright (c) 2017-2024, hasherezade. All rights reserved.
+
+Licensed under the BSD 2-Clause "Simplified" License.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice.
+2. Redistributions in binary form must reproduce the above copyright notice.
+
+Full license: https://github.com/hasherezade/hollows_hunter/blob/master/LICENSE
+
+Includes PE-sieve (https://github.com/hasherezade/pe-sieve), also BSD 2-Clause.
+
+================================================================================
+6. FLOSS (Mandiant FLARE Obfuscated String Solver)
+================================================================================
+
+https://github.com/mandiant/flare-floss
+Version: 3.1.1
+
+Copyright (c) 2020, Mandiant, Inc. All rights reserved.
+
+Licensed under the Apache License, Version 2.0.
+
+You may obtain a copy of the License at:
+http://www.apache.org/licenses/LICENSE-2.0
+
+--------------------------------------------------------------------------------
+NO MODIFICATIONS NOTICE
+--------------------------------------------------------------------------------
+
+No modifications have been made to any of the original skill files from either
+Trail of Bits or SecOpsAgentKit repositories. All portable tools are distributed
+as unmodified official release binaries from their respective GitHub repositories.
+
+--------------------------------------------------------------------------------
+SUMMARY
+--------------------------------------------------------------------------------
+
+Skills:          15 total (7 Trail of Bits + 8 SecOpsAgentKit)
+Malware Tools:    4 total (YARA, capa, HollowsHunter, FLOSS)
+
+Licenses Used:
+- CC BY-SA 4.0 (Trail of Bits skills)
+- CC BY-SA 4.0 + MPL 2.0 (SecOpsAgentKit skills)
+- BSD 3-Clause (YARA)
+- Apache 2.0 (capa, FLOSS)
+- BSD 2-Clause (HollowsHunter)
+
+--------------------------------------------------------------------------------
+
+For questions about this product, contact the seller via eBay messaging.
+ClaudeStick Security Edition NVMe by TheForge, LLC

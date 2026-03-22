@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClaudeStick Security Edition - Customization Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg-primary: #0f1117;
+    --bg-secondary: #161822;
+    --bg-card: #1a1d2b;
+    --bg-code: #121420;
+    --border: #2a2d3d;
+    --border-hover: #3a3d50;
+    --text-primary: #c8ccd8;
+    --text-secondary: #8b90a0;
+    --text-muted: #5c6070;
+    --accent-cyan: #5ba4cf;
+    --accent-purple: #9580d1;
+    --accent-green: #6bc490;
+    --accent-orange: #d4915a;
+    --accent-pink: #c87090;
+    --accent-yellow: #c9b45c;
+    --glow-subtle: rgba(91, 164, 207, 0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) var(--bg-primary);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.75;
+    font-size: 15px;
+    min-height: 100vh;
+  }
+
+  /* Subtle background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(91, 164, 207, 0.03) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(149, 128, 209, 0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Layout */
+  .page-wrapper {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Sidebar TOC */
+  .sidebar {
+    width: 280px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    padding: 30px 0;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .sidebar-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    padding: 0 24px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .sidebar nav a {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    border-left: 2px solid transparent;
+  }
+
+  .sidebar nav a:hover {
+    color: var(--text-primary);
+    background: var(--glow-subtle);
+    border-left-color: var(--accent-cyan);
+  }
+
+  .sidebar nav a.sub {
+    padding-left: 40px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .sidebar nav a.sub:hover {
+    color: var(--text-secondary);
+  }
+
+  /* Main content */
+  .main-content {
+    margin-left: 280px;
+    flex: 1;
+    max-width: 820px;
+    padding: 50px 60px 80px;
+  }
+
+  /* Header */
+  .page-header {
+    margin-bottom: 50px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .page-header h1 span {
+    color: var(--accent-cyan);
+  }
+
+  .page-header .subtitle {
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  /* Sections */
+  section {
+    margin-bottom: 56px;
+  }
+
+  h2 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--accent-cyan);
+    margin-bottom: 24px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+
+  h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--accent-purple);
+    margin: 28px 0 12px;
+  }
+
+  h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent-green);
+    margin: 20px 0 8px;
+  }
+
+  p {
+    margin-bottom: 14px;
+    color: var(--text-primary);
+  }
+
+  /* Cards for major sections */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.3s ease;
+  }
+
+  .card:hover {
+    border-color: var(--border-hover);
+  }
+
+  .card h3 {
+    margin-top: 0;
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    margin: 14px 0 18px;
+    position: relative;
+  }
+
+  pre code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  /* Language badge on code blocks */
+  pre[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+
+  /* Inline code */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--accent-cyan);
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text-primary);
+  }
+
+  /* Syntax colors in code */
+  .ck { color: var(--accent-cyan); }       /* keys */
+  .cv { color: var(--accent-green); }      /* values / strings */
+  .cc { color: var(--text-muted); }        /* comments */
+  .cp { color: var(--accent-purple); }     /* placeholders */
+  .co { color: var(--accent-orange); }     /* operators/tags */
+
+  /* Lists */
+  ul, ol {
+    margin: 10px 0 16px 22px;
+    color: var(--text-primary);
+  }
+
+  li {
+    margin-bottom: 6px;
+    padding-left: 4px;
+  }
+
+  li::marker {
+    color: var(--text-muted);
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 20px;
+    font-size: 14px;
+  }
+
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--bg-secondary);
+    color: var(--accent-cyan);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+  }
+
+  tr:hover td {
+    background: var(--glow-subtle);
+  }
+
+  /* Variable reference table */
+  .var-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0 20px;
+  }
+
+  .var-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0;
+  }
+
+  .var-item code {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .var-item span {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  /* File tree */
+  .file-tree {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 22px;
+    margin: 14px 0 18px;
+  }
+
+  .file-tree .dir { color: var(--accent-cyan); }
+  .file-tree .file { color: var(--text-primary); }
+  .file-tree .desc { color: var(--text-muted); font-style: italic; }
+  .file-tree .tree-line { color: var(--text-muted); }
+
+  /* Callout / info boxes */
+  .callout {
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent-cyan);
+    border-radius: 0 6px 6px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .callout.warn {
+    border-left-color: var(--accent-orange);
+  }
+
+  .callout.tip {
+    border-left-color: var(--accent-green);
+  }
+
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .callout .callout-label { color: var(--accent-cyan); }
+  .callout.warn .callout-label { color: var(--accent-orange); }
+  .callout.tip .callout-label { color: var(--accent-green); }
+
+  /* Steps */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 40px;
+    margin-bottom: 16px;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 26px;
+    height: 26px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent-cyan);
+  }
+
+  /* Links */
+  a {
+    color: var(--accent-cyan);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  a:hover {
+    color: var(--accent-purple);
+  }
+
+  /* Dividers */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .footer em {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1000px) {
+    .sidebar { display: none; }
+    .main-content { margin-left: 0; padding: 30px 24px 60px; }
+  }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Customization Guide</div>
+    <nav>
+      <a href="#branding">Branding &amp; Identity</a>
+      <a href="#branding-company" class="sub">Company Info</a>
+      <a href="#branding-logo" class="sub">Logo</a>
+      <a href="#reports">Report Templates</a>
+      <a href="#reports-vars" class="sub">Template Variables</a>
+      <a href="#reports-create" class="sub">Creating Templates</a>
+      <a href="#reports-example" class="sub">Example Template</a>
+      <a href="#engagements">Engagement Templates</a>
+      <a href="#engagements-available" class="sub">Available Templates &amp; Reports</a>
+      <a href="#engagements-create" class="sub">Creating New Types</a>
+      <a href="#tools">Tool Configurations</a>
+      <a href="#tools-nuclei" class="sub">Nuclei</a>
+      <a href="#tools-osquery" class="sub">osquery</a>
+      <a href="#tools-zap" class="sub">ZAP</a>
+      <a href="#skills">Adding New Skills</a>
+      <a href="#skills-structure" class="sub">Skill Structure</a>
+      <a href="#skills-create" class="sub">Creating Skills</a>
+      <a href="#wordlists">Wordlists</a>
+      <a href="#workflows">Custom Workflows</a>
+      <a href="#workflows-example" class="sub">Example Workflow</a>
+      <a href="#claude-md">CLAUDE.md Customization</a>
+      <a href="#backup">Backup</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <h1>Customization <span>Guide</span></h1>
+      <p class="subtitle">Make ClaudeStick Security Edition yours. Your branding, your templates, your workflows.</p>
+    </header>
+
+    <!-- ========== BRANDING ========== -->
+    <section id="branding">
+      <h2>Branding &amp; Identity</h2>
+
+      <div class="card" id="branding-company">
+        <h3>Company Information</h3>
+        <p>Edit <code>config/company.json</code> to set your company details. This information appears in report headers, footers, and client communications.</p>
+
+        <pre data-lang="json"><code>{
+  <span class="ck">"company_name"</span>: <span class="cv">"Your Security Company"</span>,
+  <span class="ck">"company_tagline"</span>: <span class="cv">"Your Tagline Here"</span>,
+  <span class="ck">"address"</span>: {
+    <span class="ck">"street"</span>: <span class="cv">"123 Security Lane"</span>,
+    <span class="ck">"city"</span>: <span class="cv">"Cybertown"</span>,
+    <span class="ck">"state"</span>: <span class="cv">"ST"</span>,
+    <span class="ck">"zip"</span>: <span class="cv">"12345"</span>
+  },
+  <span class="ck">"contact"</span>: {
+    <span class="ck">"email"</span>: <span class="cv">"contact@yourcompany.com"</span>,
+    <span class="ck">"phone"</span>: <span class="cv">"(555) 123-4567"</span>,
+    <span class="ck">"website"</span>: <span class="cv">"https://yourcompany.com"</span>
+  },
+  <span class="ck">"branding"</span>: {
+    <span class="ck">"primary_color"</span>: <span class="cv">"#1a1a2e"</span>,
+    <span class="ck">"accent_color"</span>: <span class="cv">"#e94560"</span>
+  }
+}</code></pre>
+      </div>
+
+      <div class="card" id="branding-logo">
+        <h3>Logo</h3>
+        <p>Place your logo files in <code>config/branding/</code>:</p>
+        <table>
+          <tr><th>File</th><th>Purpose</th><th>Recommended Size</th></tr>
+          <tr><td><code>logo.png</code></td><td>Full logo</td><td>400 x 100 px</td></tr>
+          <tr><td><code>logo-icon.png</code></td><td>Square icon</td><td>64 x 64 px</td></tr>
+          <tr><td><code>logo-dark.png</code></td><td>For dark backgrounds</td><td>400 x 100 px</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== REPORT TEMPLATES ========== -->
+    <section id="reports">
+      <h2>Report Templates</h2>
+
+      <p>All report templates live in <code>templates/reports/</code>. Claude replaces placeholder variables with actual engagement data when generating reports.</p>
+
+      <div class="card" id="reports-vars">
+        <h3>Template Variables</h3>
+        <p>Use these placeholders in your templates:</p>
+
+        <h4>Client Information</h4>
+        <div class="var-grid">
+          <div class="var-item"><code>{CLIENT_NAME}</code> <span>Company name</span></div>
+          <div class="var-item"><code>{CLIENT_CONTACT}</code> <span>Primary contact</span></div>
+          <div class="var-item"><code>{CLIENT_EMAIL}</code> <span>Contact email</span></div>
+          <div class="var-item"><code>{CLIENT_ADDRESS}</code> <span>Full address</span></div>
+        </div>
+
+        <h4>Engagement Information</h4>
+        <div class="var-grid">
+          <div class="var-item"><code>{ENGAGEMENT_ID}</code> <span>Unique ID</span></div>
+          <div class="var-item"><code>{ENGAGEMENT_TYPE}</code> <span>Assessment type</span></div>
+          <div class="var-item"><code>{START_DATE}</code> <span>Start date</span></div>
+          <div class="var-item"><code>{END_DATE}</code> <span>End date</span></div>
+          <div class="var-item"><code>{REPORT_DATE}</code> <span>Report generation date</span></div>
+        </div>
+
+        <h4>Findings Statistics</h4>
+        <div class="var-grid">
+          <div class="var-item"><code>{TOTAL_FINDINGS}</code> <span>Total count</span></div>
+          <div class="var-item"><code>{CRITICAL_COUNT}</code> <span>Critical findings</span></div>
+          <div class="var-item"><code>{HIGH_COUNT}</code> <span>High findings</span></div>
+          <div class="var-item"><code>{MEDIUM_COUNT}</code> <span>Medium findings</span></div>
+          <div class="var-item"><code>{LOW_COUNT}</code> <span>Low findings</span></div>
+          <div class="var-item"><code>{INFO_COUNT}</code> <span>Informational</span></div>
+          <div class="var-item"><code>{CRITICAL_PCT}</code> <span>Critical %</span></div>
+          <div class="var-item"><code>{HIGH_PCT}</code> <span>High %</span></div>
+        </div>
+
+        <h4>Assessor Information</h4>
+        <div class="var-grid">
+          <div class="var-item"><code>{ASSESSOR_NAME}</code> <span>Your name</span></div>
+          <div class="var-item"><code>{ASSESSOR_EMAIL}</code> <span>Your email</span></div>
+          <div class="var-item"><code>{ASSESSOR_CERTS}</code> <span>Certifications</span></div>
+        </div>
+      </div>
+
+      <div class="card" id="reports-create">
+        <h3>Creating a New Report Template</h3>
+        <ol class="steps">
+          <li>Copy an existing template:<br>
+            <code>templates/reports/technical-report.md</code> &rarr; <code>templates/reports/my-report.md</code></li>
+          <li>Edit the structure and formatting to match your style</li>
+          <li>Keep the variable placeholders where you want dynamic content</li>
+          <li>Register your template in <code>templates/reports/index.json</code></li>
+        </ol>
+      </div>
+
+      <div class="card" id="reports-example">
+        <h3>Example: Custom Executive Summary</h3>
+        <pre data-lang="markdown"><code><span class="co"># {CLIENT_NAME}</span>
+<span class="co">## Security Assessment Results</span>
+
+<span class="ck">**Assessment Period**</span>: <span class="cp">{START_DATE}</span> - <span class="cp">{END_DATE}</span>
+<span class="ck">**Conducted By**</span>: <span class="cp">{COMPANY_NAME}</span>
+
+---
+
+<span class="co">### The Bottom Line</span>
+
+We found **<span class="cp">{CRITICAL_COUNT}</span> critical** and **<span class="cp">{HIGH_COUNT}</span> high** severity
+issues that require immediate attention.
+
+<span class="cp">{RISK_NARRATIVE}</span>
+
+<span class="co">### What We Tested</span>
+<span class="cp">{SCOPE_SUMMARY}</span>
+
+<span class="co">### Key Findings</span>
+<span class="cp">{TOP_FINDINGS_LIST}</span>
+
+<span class="co">### Our Recommendations</span>
+<span class="cp">{TOP_RECOMMENDATIONS}</span>
+
+---
+<span class="cc">*Questions? Contact {ASSESSOR_NAME} at {ASSESSOR_EMAIL}*</span></code></pre>
+      </div>
+    </section>
+
+    <!-- ========== ENGAGEMENT TEMPLATES ========== -->
+    <section id="engagements">
+      <h2>Engagement Templates</h2>
+
+      <p>Located in <code>templates/engagements/</code>. These define the workflow for each type of security engagement.</p>
+
+      <div class="card" id="engagements-available">
+        <h3>Available Engagement Templates</h3>
+        <table>
+          <tr><th>Template File</th><th>Purpose</th></tr>
+          <tr><td><code>engagement-intake.md</code></td><td>Universal intake questionnaire &mdash; 10 engagement types, core + type-specific questions, creates engagement.json</td></tr>
+          <tr><td><code>pentest-external.md</code></td><td>External penetration test workflow &mdash; 5 phases: Recon, Vuln Assessment, Exploitation, Post-Exploitation, Reporting</td></tr>
+          <tr><td><code>webapp-assessment.md</code></td><td>Web application security &mdash; 8 phases covering full OWASP Top 10, API security, business logic testing</td></tr>
+          <tr><td><code>vuln-assessment.md</code></td><td>Vulnerability assessment &mdash; 4 phases: Discovery, Scanning, Analysis, Reporting. Includes compliance mapping</td></tr>
+          <tr><td><code>incident-response.md</code></td><td>Incident response &mdash; 5 phases: Containment, Investigation, Eradication, Recovery, Lessons Learned. IOC tracking, communication templates</td></tr>
+        </table>
+
+        <h3>Available Report Templates</h3>
+        <table>
+          <tr><th>Template File</th><th>Purpose</th></tr>
+          <tr><td><code>executive-summary.md</code></td><td>1-3 page summary for management &mdash; risk indicator, findings distribution, business impact, remediation roadmap</td></tr>
+          <tr><td><code>technical-report.md</code></td><td>Full technical findings with CVSS, CWE, MITRE ATT&amp;CK mapping, attack narrative, compliance mapping</td></tr>
+          <tr><td><code>vulnerability-assessment-report.md</code></td><td>VA-specific report with CVE tracking, most affected systems, patch management recommendations</td></tr>
+          <tr><td><code>incident-response-report.md</code></td><td>Full IR lifecycle report with timeline, MITRE ATT&amp;CK mapping, IOCs, root cause analysis, lessons learned</td></tr>
+          <tr><td><code>forensic-analysis-report.md</code></td><td>Legal-ready forensic report with chain of custody, evidence integrity, timeline reconstruction, YARA rules appendix</td></tr>
+          <tr><td><code>report-guide.md</code></td><td>Writing standards reference &mdash; style rules, severity calculations, compliance framework mapping, quality checklist</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Engagement Template Sections</h3>
+        <p>Each engagement workflow template contains these sections:</p>
+        <ol>
+          <li><strong>Engagement Intake</strong> &mdash; Client info, scope definition, authorization</li>
+          <li><strong>Workflow Phases</strong> &mdash; Step-by-step tasks with checkboxes</li>
+          <li><strong>Tools &amp; Commands</strong> &mdash; Specific tool commands for each phase</li>
+          <li><strong>Findings Documentation</strong> &mdash; Finding template with severity, CVSS, CWE, evidence</li>
+          <li><strong>Report Generation</strong> &mdash; Links to the correct report template</li>
+          <li><strong>Quick Commands</strong> &mdash; Natural language shortcuts for the engagement type</li>
+          <li><strong>Post-Engagement</strong> &mdash; Delivery, archival, follow-up</li>
+        </ol>
+        <p>The intake questionnaire (<code>engagement-intake.md</code>) is separate and handles all 10 engagement types with core questions (client info, timeline, authorization, scope, communication, security maturity, connectivity, report preferences) plus type-specific deep-dive questions.</p>
+        <p>Modify any section to match your methodology.</p>
+      </div>
+
+      <div class="card">
+        <h3>Report Template Sections</h3>
+        <p>Report templates use <code>{PLACEHOLDER}</code> variables that Claude fills with engagement data:</p>
+        <ol>
+          <li><strong>Document Information</strong> &mdash; Client, engagement ID, dates, assessor info</li>
+          <li><strong>Executive Summary</strong> &mdash; Key findings, risk rating, recommendations</li>
+          <li><strong>Scope &amp; Methodology</strong> &mdash; What was tested, standards followed, tools used</li>
+          <li><strong>Findings Summary</strong> &mdash; Severity distribution, categories, index table</li>
+          <li><strong>Detailed Findings</strong> &mdash; Per-finding breakdown with CVSS, CWE, evidence, remediation</li>
+          <li><strong>Remediation Roadmap</strong> &mdash; Priority matrix with timeframes</li>
+          <li><strong>Positive Observations</strong> &mdash; What security controls worked well</li>
+          <li><strong>Compliance Mapping</strong> &mdash; PCI-DSS, NIST, HIPAA, CIS frameworks (if applicable)</li>
+          <li><strong>Appendices</strong> &mdash; Tool output, scan configs, glossary</li>
+        </ol>
+        <p>The <code>report-guide.md</code> contains writing style rules, severity calculations, and a quality checklist to ensure consistency across all reports.</p>
+      </div>
+
+      <div class="card" id="engagements-create">
+        <h3>Creating a New Engagement Type</h3>
+
+        <ol class="steps">
+          <li>Create a new file in <code>templates/engagements/</code></li>
+          <li>Follow the standard structure (shown below)</li>
+          <li>Register in <code>templates/engagements/index.json</code></li>
+        </ol>
+
+        <pre data-lang="markdown"><code><span class="co"># [Engagement Type] Template</span>
+
+<span class="co">## Engagement Intake</span>
+<span class="cc">[Questions to ask the client]</span>
+
+<span class="co">## Phase 1: [Name]</span>
+<span class="cc">[Tasks, tools, deliverables]</span>
+
+<span class="co">## Phase 2: [Name]</span>
+<span class="cc">[Tasks, tools, deliverables]</span>
+
+<span class="co">## Findings Documentation</span>
+<span class="cc">[How to document findings]</span>
+
+<span class="co">## Report Generation</span>
+<span class="cc">[What reports to produce]</span>
+
+<span class="co">## Quick Commands</span>
+<span class="cc">[Shortcuts for this engagement type]</span></code></pre>
+      </div>
+    </section>
+
+    <!-- ========== TOOL CONFIGURATIONS ========== -->
+    <section id="tools">
+      <h2>Tool Configurations</h2>
+
+      <p>All tool configs live in <code>config/tool-configs/</code>. Modify these to tune tool behavior for your environment.</p>
+
+      <div class="card" id="tools-nuclei">
+        <h3>Nuclei Configuration</h3>
+        <p>Edit <code>config/tool-configs/nuclei-config.yaml</code></p>
+
+        <pre data-lang="yaml"><code><span class="cc"># Severity filter</span>
+<span class="ck">severity</span>:
+  - <span class="cv">critical</span>
+  - <span class="cv">high</span>
+  - <span class="cv">medium</span>
+
+<span class="cc"># Rate limiting (requests per second)</span>
+<span class="ck">rate-limit</span>: <span class="cv">100</span>
+
+<span class="cc"># Concurrency</span>
+<span class="ck">concurrency</span>: <span class="cv">25</span>
+
+<span class="cc"># Custom template paths</span>
+<span class="ck">templates</span>:
+  - <span class="cv">tools/nuclei/templates/</span>
+  - <span class="cv">config/custom-templates/</span>
+
+<span class="cc"># Exclusions</span>
+<span class="ck">exclude-tags</span>:
+  - <span class="cv">dos</span>
+  - <span class="cv">fuzz</span>
+
+<span class="cc"># Output</span>
+<span class="ck">output</span>: <span class="cv">findings/nuclei-output.txt</span>
+<span class="ck">json-export</span>: <span class="cv">findings/nuclei-output.json</span></code></pre>
+      </div>
+
+      <div class="card" id="tools-osquery">
+        <h3>osquery Configuration</h3>
+        <p>Edit <code>config/tool-configs/osquery.conf</code></p>
+
+        <pre data-lang="json"><code>{
+  <span class="ck">"options"</span>: {
+    <span class="ck">"logger_plugin"</span>: <span class="cv">"filesystem"</span>,
+    <span class="ck">"logger_path"</span>: <span class="cv">"tools-output/osquery/"</span>,
+    <span class="ck">"disable_events"</span>: <span class="cv">false</span>
+  },
+  <span class="ck">"schedule"</span>: {
+    <span class="ck">"process_monitor"</span>: {
+      <span class="ck">"query"</span>: <span class="cv">"SELECT * FROM processes;"</span>,
+      <span class="ck">"interval"</span>: <span class="cv">60</span>
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="card" id="tools-zap">
+        <h3>ZAP Configuration</h3>
+        <p>Edit <code>config/tool-configs/zap-config.xml</code> for default scan policies, authentication settings, and scope definitions.</p>
+      </div>
+    </section>
+
+    <!-- ========== ADDING SKILLS ========== -->
+    <section id="skills">
+      <h2>Adding New Skills</h2>
+
+      <p>Skills are instruction sets that teach Claude how to use specific tools and workflows. They live in <code>config/.claude/skills/</code>.</p>
+
+      <div class="card" id="skills-structure">
+        <h3>Skill Structure</h3>
+
+        <div class="file-tree">
+          <span class="tree-line">skills/</span><br>
+          <span class="tree-line">&boxvr;&boxh;&boxh;</span> <span class="dir">my-new-skill/</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">SKILL.md</span> <span class="desc">&mdash; Skill instructions</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="dir">scripts/</span> <span class="desc">&mdash; Helper scripts (optional)</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxur;&boxh;&boxh;</span> <span class="dir">references/</span> <span class="desc">&mdash; Reference docs (optional)</span>
+        </div>
+      </div>
+
+      <div class="card" id="skills-create">
+        <h3>Creating a New Skill</h3>
+
+        <ol class="steps">
+          <li>Create a skill folder: <code>config/.claude/skills/my-awesome-skill/</code></li>
+          <li>
+            Create <code>SKILL.md</code> with the following structure:
+
+            <pre data-lang="markdown"><code><span class="cc">---</span>
+<span class="ck">name</span>: <span class="cv">my-awesome-skill</span>
+<span class="ck">description</span>: <span class="co">&gt;</span>
+  <span class="cv">What this skill does and when to use it.</span>
+<span class="ck">version</span>: <span class="cv">1.0.0</span>
+<span class="ck">maintainer</span>: <span class="cv">your@email.com</span>
+<span class="ck">category</span>: <span class="cv">security</span>
+<span class="ck">tags</span>: <span class="cv">[tag1, tag2]</span>
+<span class="ck">dependencies</span>:
+  <span class="ck">tools</span>: <span class="cv">[tool1, tool2]</span>
+<span class="cc">---</span>
+
+<span class="co"># My Awesome Skill</span>
+
+<span class="co">## Overview</span>
+What this skill does.
+
+<span class="co">## Quick Start</span>
+Basic usage instructions.
+
+<span class="co">## Workflows</span>
+Step-by-step guides.
+
+<span class="co">## Commands</span>
+Specific commands.</code></pre>
+          </li>
+          <li>Test by asking Claude: <code>Use the my-awesome-skill to analyze this target</code></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ========== WORDLISTS ========== -->
+    <section id="wordlists">
+      <h2>Wordlists</h2>
+
+      <p>Custom wordlists go in the <code>wordlists/</code> directory, organized by category.</p>
+
+      <div class="card">
+        <h3>Directory Structure</h3>
+
+        <div class="file-tree">
+          <span class="tree-line">wordlists/</span><br>
+          <span class="tree-line">&boxvr;&boxh;&boxh;</span> <span class="dir">passwords/</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">rockyou.txt</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">common-passwords.txt</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxur;&boxh;&boxh;</span> <span class="file">default-creds.txt</span><br>
+          <span class="tree-line">&boxvr;&boxh;&boxh;</span> <span class="dir">discovery/</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">directories.txt</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">subdomains.txt</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxur;&boxh;&boxh;</span> <span class="file">files.txt</span><br>
+          <span class="tree-line">&boxur;&boxh;&boxh;</span> <span class="dir">fuzzing/</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">sqli.txt</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">xss.txt</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxvr;&boxh;&boxh;</span> <span class="file">lfi.txt</span><br>
+          <span class="tree-line">&ensp;&ensp;&ensp; &boxur;&boxh;&boxh;</span> <span class="file">command-injection.txt</span>
+        </div>
+
+        <h4>Using Custom Wordlists</h4>
+        <pre data-lang="bash"><code><span class="cc"># Reference your wordlist in tool commands</span>
+ffuf -u https://TARGET/FUZZ -w wordlists/discovery/my-custom-list.txt</code></pre>
+
+        <h4>Recommended Sources</h4>
+        <ul>
+          <li><strong>SecLists</strong> &mdash; github.com/danielmiessler/SecLists</li>
+          <li><strong>PayloadsAllTheThings</strong> &mdash; github.com/swisskyrepo/PayloadsAllTheThings</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== CUSTOM WORKFLOWS ========== -->
+    <section id="workflows">
+      <h2>Custom Workflows</h2>
+
+      <p>Workflows are series of steps Claude follows for specific tasks. Create your own in <code>templates/workflows/</code>.</p>
+
+      <div class="card" id="workflows-example">
+        <h3>Example: Custom Recon Workflow</h3>
+        <p>Create <code>templates/workflows/my-recon-workflow.md</code>:</p>
+
+        <pre data-lang="markdown"><code><span class="co"># Custom Reconnaissance Workflow</span>
+
+<span class="co">## When to Use</span>
+Use this workflow when starting any external engagement.
+
+<span class="co">## Steps</span>
+
+<span class="co">### Step 1: Passive Recon</span>
+[ ] WHOIS lookup
+[ ] DNS enumeration
+[ ] Certificate transparency
+[ ] Wayback Machine
+[ ] Social media / LinkedIn
+
+<span class="ck">**Commands**</span>:
+<span class="cc">[Your specific commands here]</span>
+
+<span class="co">### Step 2: Active Recon</span>
+[ ] Port scan
+[ ] Service enumeration
+[ ] Technology fingerprinting
+
+<span class="ck">**Commands**</span>:
+<span class="cc">[Your specific commands here]</span>
+
+<span class="co">### Step 3: Documentation</span>
+Create recon summary with:
+- All discovered assets
+- Technology stack
+- Potential attack vectors
+
+<span class="co">## Output</span>
+Save results to <span class="cv">notes/recon-summary.md</span></code></pre>
+
+        <div class="callout tip">
+          <div class="callout-label">Triggering Workflows</div>
+          <p>Tell Claude: <code>Run my custom recon workflow on target.com</code></p>
+          <p>Claude will automatically load and follow your workflow steps.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CLAUDE.MD ========== -->
+    <section id="claude-md">
+      <h2>CLAUDE.md Customization</h2>
+
+      <p><code>CLAUDE.md</code> is the master instruction file at the drive root. It tells Claude how to behave, what tools to prefer, and what rules to follow.</p>
+
+      <div class="card">
+        <h3>Safe Customizations</h3>
+
+        <h4>Custom Commands</h4>
+        <pre data-lang="markdown"><code><span class="co">## Custom Commands</span>
+
+When user says <span class="cv">"quick pentest"</span>, automatically:
+1. Start new external pentest engagement
+2. Run discovery scan
+3. Run Nuclei critical/high scan
+4. Summarize findings</code></pre>
+
+        <h4>Company Rules</h4>
+        <pre data-lang="markdown"><code><span class="co">## Company Rules</span>
+
+- Always include our liability disclaimer in reports
+- Use 5-tier severity rating (Critical/High/Medium/Low/Info)
+- CC security@ourcompany.com on all client emails</code></pre>
+
+        <h4>Tool Preferences</h4>
+        <pre data-lang="markdown"><code><span class="co">## Tool Preferences</span>
+
+- Prefer Nuclei over ZAP for initial scanning
+- Always use --batch flag with SQLMap
+- Default Nmap scan: -sS -sV -O -p-</code></pre>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-label">Caution</div>
+        <p>Incorrect instructions in CLAUDE.md can break functionality. Always keep a backup copy before making changes.</p>
+      </div>
+    </section>
+
+    <!-- ========== BACKUP ========== -->
+    <section id="backup">
+      <h2>Backup Your Customizations</h2>
+
+      <div class="card">
+        <h3>What to Back Up</h3>
+        <div class="file-tree">
+          <span class="dir">config/</span> <span class="desc">&mdash; All configuration files</span><br>
+          <span class="dir">templates/</span> <span class="desc">&mdash; Report &amp; engagement templates</span><br>
+          <span class="dir">wordlists/</span> <span class="desc">&mdash; If customized</span><br>
+          <span class="file">CLAUDE.md</span> <span class="desc">&mdash; Master instruction file</span>
+        </div>
+
+        <div class="callout tip" style="margin-top: 16px;">
+          <div class="callout-label">Recommended</div>
+          <p>Keep your customizations in a separate Git repo that you sync to the ClaudeStick. This way you can version-control changes and quickly restore if needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <div class="footer">
+      ClaudeStick Security Edition by Forgeborn<br>
+      <em>Vibe coded with Claude</em>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>
